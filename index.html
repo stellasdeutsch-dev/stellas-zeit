@@ -1,0 +1,1808 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZEIT — немецкое время без таблиц</title>
+<meta name="description" content="Немецкое время: часы, минуты, halb, дни недели, предлоги, диалоги. Интерактивно, с 3D-схемами. От платформы Stellas — 310+ гайдов A0–C1.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<meta property="og:title" content="ZEIT — немецкое время без таблиц">
+<meta property="og:description" content="Интерактивные часы, 3D-схемы, диалоги и тест. От платформы Stellas.">
+<meta property="og:image" content="assets/logo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  --bg:#08080A;
+  --bg2:#0D0D11;
+  --card:#131318;
+  --card2:#17171D;
+  --line:rgba(255,255,255,.09);
+  --line2:rgba(255,255,255,.16);
+  --lime:#D8FA4B;
+  --lime-d:#A9C82F;
+  --violet:#A77BFA;
+  --violet-d:#7C4DEB;
+  --cyan:#37A9DE;
+  --txt:#F5F5F7;
+  --mut:#8B8B96;
+  --mut2:#5E5E68;
+  --r:20px;
+  --r-s:14px;
+  --pad:18px;
+  --maxw:1180px;
+  --ff:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;}
+body{
+  margin:0;background:var(--bg);color:var(--txt);font-family:var(--ff);
+  font-size:16px;line-height:1.55;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
+}
+img,svg{max-width:100%;display:block;}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+h1,h2,h3,h4{margin:0;line-height:1.05;letter-spacing:-.02em;font-weight:800;}
+p{margin:0 0 .9em;}
+p:last-child{margin-bottom:0;}
+
+/* background field */
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.bgfx .grid{
+  position:absolute;inset:-2px;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 78%);
+}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.30;}
+.blob.a{width:420px;height:420px;background:#4B2FA8;top:-120px;left:-140px;animation:float1 22s ease-in-out infinite;}
+.blob.b{width:360px;height:360px;background:#2C6E86;top:38%;right:-160px;animation:float2 26s ease-in-out infinite;}
+.blob.c{width:300px;height:300px;background:#5C6B18;bottom:4%;left:-120px;animation:float1 30s ease-in-out infinite reverse;}
+@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(60px,50px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(-50px,-60px)}}
+
+.wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);}
+
+/* progress */
+.prog{position:fixed;top:0;left:0;height:3px;width:0%;z-index:60;
+  background:linear-gradient(90deg,var(--violet),var(--lime));box-shadow:0 0 14px rgba(216,250,75,.5);}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  background:rgba(8,8,10,.72);border-bottom:1px solid var(--line);}
+.nav-in{display:flex;align-items:center;gap:12px;height:58px;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad);}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.14em;font-size:14px;
+  color:var(--txt);text-decoration:none;}
+.logo img{width:30px;height:30px;border-radius:8px;flex:0 0 auto;border:1px solid var(--line);}
+@keyframes spin{to{transform:translate(-50%,-100%) rotate(360deg)}}
+.nav-links{display:none;gap:2px;margin-left:auto;}
+.nav-links a{color:var(--mut);text-decoration:none;font-size:13px;padding:7px 11px;border-radius:99px;transition:.2s;}
+.nav-links a:hover{color:var(--txt);background:rgba(255,255,255,.06);}
+.nav-links a.nav-cta{color:var(--lime);border:1px solid rgba(216,250,75,.35);margin-left:6px;}
+.nav-links a.nav-cta:hover{background:rgba(216,250,75,.12);color:var(--lime);}
+.swbtn{margin-left:auto;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);
+  border:1px solid var(--line);border-radius:99px;padding:6px 12px;transition:.2s;white-space:nowrap;}
+.swbtn:hover{color:var(--txt);border-color:var(--line2);}
+.swbtn[data-on="1"]{color:var(--lime);border-color:rgba(216,250,75,.4);background:rgba(216,250,75,.08);}
+@media(min-width:960px){.nav-links{display:flex;}.swbtn{margin-left:14px;}}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{padding:56px 0 40px;position:relative;}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:7px 14px;margin-bottom:26px;}
+.badge b{color:var(--lime);font-weight:600;}
+.hero-word{position:relative;display:flex;align-items:center;gap:.02em;margin:0 0 6px;}
+.hero-word h1{
+  font-size:clamp(76px,26vw,220px);font-weight:900;letter-spacing:-.04em;line-height:.82;
+  color:transparent;-webkit-text-stroke:2px var(--lime);
+}
+@supports not ((-webkit-text-stroke:1px red)){.hero-word h1{color:var(--lime);}}
+.hero-word .fillT{-webkit-text-stroke:0;color:var(--txt);}
+.hclock{position:absolute;right:2%;top:6%;width:clamp(58px,15vw,110px);aspect-ratio:1;border-radius:50%;
+  border:2px solid var(--violet);background:rgba(167,123,250,.10);
+  box-shadow:0 0 40px rgba(167,123,250,.35);}
+.hclock i{position:absolute;left:50%;top:50%;background:var(--violet);transform-origin:50% 100%;border-radius:2px;}
+.hclock i.h{width:3px;height:26%;transform:translate(-50%,-100%);animation:spin 24s linear infinite;}
+.hclock i.m{width:2px;height:36%;transform:translate(-50%,-100%);animation:spin 4s linear infinite;}
+.hero-sub{font-size:clamp(17px,4.4vw,22px);color:#C9C9D2;max-width:620px;margin:18px 0 0;font-weight:500;letter-spacing:-.01em;}
+.hero-sub b{color:var(--lime);font-weight:700;}
+
+.story{margin:30px 0 0;padding:22px 20px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);
+  position:relative;overflow:hidden;}
+.story::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--lime),transparent);}
+.story p{font-size:16.5px;line-height:1.62;color:#D6D6DE;}
+.story p:first-child{margin-top:0;}
+.story .kick{color:var(--lime);font-weight:700;}
+
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:16px 26px;border-radius:14px;
+  font-weight:700;font-size:16px;letter-spacing:-.01em;text-decoration:none;transition:transform .18s,box-shadow .18s,background .2s;}
+.btn-p{background:var(--violet);color:#0B0713;box-shadow:0 8px 34px rgba(167,123,250,.34);}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 12px 44px rgba(167,123,250,.5);}
+.btn-p:active{transform:translateY(0);}
+.btn-g{border:1px solid var(--line2);color:var(--txt);}
+.btn-g:hover{background:rgba(255,255,255,.05);transform:translateY(-2px);}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:30px;}
+.stat{padding:16px 14px;border-radius:var(--r-s);background:var(--card);border:1px solid var(--line);}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--lime);letter-spacing:-.03em;line-height:1;}
+.stat span{font-size:12.5px;color:var(--mut);display:block;margin-top:6px;line-height:1.35;}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr);}}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+.sec{padding:52px 0;position:relative;}
+.sec-num{font-size:11px;letter-spacing:.2em;color:var(--mut2);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec-num::after{content:"";flex:1;height:1px;background:var(--line);}
+.sec h2{font-size:clamp(30px,8.2vw,54px);font-weight:900;letter-spacing:-.035em;text-transform:uppercase;margin-bottom:8px;}
+.sec h2 em{font-style:normal;color:var(--lime);}
+.sec h2 .out{color:transparent;-webkit-text-stroke:1.5px var(--mut2);}
+.sec .lead{color:var(--mut);font-size:16px;max-width:620px;margin-bottom:26px;}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1);}
+.reveal.in{opacity:1;transform:none;}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;}
+.grid2{display:grid;gap:12px;}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr;}}
+.grid3{display:grid;gap:12px;}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(3,1fr);}}
+
+/* ============================================================
+   CLOCK
+   ============================================================ */
+.clock-stage{display:grid;gap:18px;}
+@media(min-width:900px){.clock-stage{grid-template-columns:minmax(0,380px) 1fr;align-items:start;}}
+
+.clock-3d{perspective:900px;display:flex;justify-content:center;padding:8px 0 4px;}
+.clock-tilt{transform:rotateX(14deg);transform-style:preserve-3d;position:relative;}
+.clock-shadow{position:absolute;left:50%;bottom:-18px;width:76%;height:26px;transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(216,250,75,.22),transparent 70%);filter:blur(10px);}
+.clock{
+  width:min(78vw,320px);aspect-ratio:1;border-radius:50%;position:relative;touch-action:none;cursor:grab;
+  background:radial-gradient(circle at 50% 28%,#22222A,#0D0D11 70%);
+  border:1px solid var(--line2);
+  box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 8px rgba(255,255,255,.02);
+  user-select:none;
+}
+.clock:active{cursor:grabbing;}
+.clock .ring{position:absolute;inset:9%;border-radius:50%;border:1px solid rgba(255,255,255,.06);}
+.clock .numlbl{position:absolute;font-size:13px;font-weight:700;color:var(--mut);transform:translate(-50%,-50%);}
+.clock .numlbl.q{color:var(--lime);}
+.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:99px;
+  transition:transform .16s cubic-bezier(.3,1.4,.5,1);z-index:3;}
+.hand.hh{width:7px;height:26%;background:linear-gradient(180deg,var(--violet),#6C3FD6);
+  box-shadow:0 0 16px rgba(167,123,250,.5);}
+.hand.mm{width:5px;height:37%;background:linear-gradient(180deg,var(--lime),var(--lime-d));
+  box-shadow:0 0 16px rgba(216,250,75,.5);}
+.hand.dragging{transition:none;}
+.pivot{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;background:#15151A;
+  border:2px solid var(--txt);transform:translate(-50%,-50%);z-index:4;}
+.digi{position:absolute;left:50%;top:33%;transform:translateX(-50%);font-size:30px;font-weight:800;
+  letter-spacing:-.02em;color:var(--txt);font-variant-numeric:tabular-nums;z-index:2;text-shadow:0 2px 14px #000;}
+.daynight{display:inline-block;margin:20px auto 0;padding:7px 14px;border-radius:99px;font-size:11px;
+  letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--violet);
+  background:rgba(167,123,250,.12);border:1px solid rgba(167,123,250,.3);}
+.dn-wrap{text-align:center;}
+
+.hint{font-size:12.5px;color:var(--mut2);text-align:center;margin-top:10px;}
+.readouts{display:grid;gap:10px;}
+.ro{padding:15px 16px;border-radius:var(--r-s);background:var(--card);border:1px solid var(--line);
+  display:flex;align-items:flex-start;gap:13px;}
+.ro .tag{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;padding:5px 8px;border-radius:6px;
+  flex:0 0 auto;margin-top:2px;}
+.ro.off .tag{background:rgba(55,169,222,.16);color:var(--cyan);}
+.ro.umg .tag{background:rgba(216,250,75,.14);color:var(--lime);}
+.ro.alt .tag{background:rgba(167,123,250,.16);color:var(--violet);}
+.ro.ru .tag{background:rgba(255,255,255,.07);color:var(--mut);}
+.ro .val{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.35;}
+.ro .val small{display:block;font-size:12.5px;font-weight:500;color:var(--mut);margin-top:3px;letter-spacing:0;}
+
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.chip{font-size:13px;font-weight:600;padding:9px 13px;border-radius:99px;border:1px solid var(--line);
+  color:var(--mut);transition:.18s;font-variant-numeric:tabular-nums;}
+.chip:hover{color:var(--txt);border-color:var(--line2);background:rgba(255,255,255,.04);}
+.chip.on{background:var(--lime);color:#12140A;border-color:var(--lime);}
+.chip.vi.on{background:var(--violet);color:#0B0713;border-color:var(--violet);}
+
+/* ============================================================
+   COMPARE (offiziell / umgangssprachlich)
+   ============================================================ */
+.cmp{display:grid;gap:12px;}
+@media(min-width:760px){.cmp{grid-template-columns:1fr 1fr;}}
+.cmp-card{border-radius:var(--r);padding:22px 20px;border:1px solid var(--line);background:var(--card);position:relative;overflow:hidden;}
+.cmp-card.b{background:linear-gradient(155deg,#2A8BBE,#1D6A96);border-color:transparent;}
+.cmp-card h3{font-size:20px;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:4px;}
+.cmp-card .sub{font-size:13px;color:var(--mut);margin-bottom:16px;}
+.cmp-card.b .sub{color:rgba(255,255,255,.75);}
+.cmp-card .formula{font-size:14px;font-weight:700;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.28);
+  border:1px dashed rgba(255,255,255,.18);margin-bottom:14px;}
+.exline{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.09);font-size:14.5px;}
+.exline .t{font-variant-numeric:tabular-nums;font-weight:800;color:var(--lime);flex:0 0 52px;}
+.cmp-card.b .exline .t{color:#fff;}
+.exline .d{color:#DADAE2;}
+
+/* ============================================================
+   MINUTEN-RAD
+   ============================================================ */
+.rad-stage{display:grid;gap:18px;align-items:center;}
+@media(min-width:900px){.rad-stage{grid-template-columns:minmax(0,360px) 1fr;}}
+.rad-wrap{display:flex;justify-content:center;perspective:800px;}
+.rad-svg{width:min(80vw,340px);height:auto;transform:rotateX(12deg);filter:drop-shadow(0 20px 40px rgba(0,0,0,.6));}
+.rad-svg .sect{cursor:pointer;transition:opacity .2s,transform .2s;transform-origin:center;}
+.rad-svg .sect:hover{opacity:.85;}
+.rad-svg .sect.on{filter:brightness(1.45);}
+.rad-svg .lbl{font-size:11px;font-weight:800;fill:#fff;pointer-events:none;}
+.rad-out{padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);min-height:150px;}
+.rad-out .m{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut2);}
+.rad-out .de{font-size:clamp(22px,6vw,30px);font-weight:800;letter-spacing:-.025em;color:var(--lime);margin:6px 0 4px;line-height:1.15;}
+.rad-out .ru{font-size:14.5px;color:var(--mut);}
+.rad-out .ex{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:#D2D2DA;}
+.rad-out .ex b{color:var(--violet);font-weight:700;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12.5px;color:var(--mut);}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px;}
+
+/* ============================================================
+   HALB TRAP
+   ============================================================ */
+.trap{border-radius:var(--r);padding:24px 20px;border:1px solid rgba(216,250,75,.28);
+  background:linear-gradient(160deg,rgba(216,250,75,.09),rgba(216,250,75,.02));}
+.trap .warn{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  font-weight:800;color:var(--lime);margin-bottom:14px;}
+.vs{display:grid;gap:12px;margin-top:18px;}
+@media(min-width:640px){.vs{grid-template-columns:1fr auto 1fr;align-items:center;}}
+.vs-box{padding:18px;border-radius:var(--r-s);border:1px solid var(--line);background:rgba(0,0,0,.3);text-align:center;}
+.vs-box .who{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut2);margin-bottom:10px;}
+.vs-box .big{font-size:38px;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1;}
+.vs-box .note{font-size:12.5px;margin-top:8px;}
+.vs-box.wrong .big{color:#FF6B6B;}
+.vs-box.wrong .note{color:#FF9B9B;}
+.vs-box.right{border-color:rgba(216,250,75,.34);}
+.vs-box.right .big{color:var(--lime);}
+.vs-box.right .note{color:var(--lime-d);}
+.vs-mid{text-align:center;font-size:26px;color:var(--mut2);font-weight:800;}
+.rule{margin-top:18px;padding:16px;border-radius:var(--r-s);background:#0A0A0C;border:1px solid var(--line);}
+.rule .r1{font-size:17px;font-weight:800;letter-spacing:-.02em;}
+.rule .r2{font-size:14px;color:var(--mut);margin-top:6px;}
+
+.drill{margin-top:18px;}
+.drill .q{font-size:15px;color:var(--mut);margin-bottom:10px;}
+.drill .qbig{font-size:clamp(26px,7vw,38px);font-weight:900;color:var(--lime);letter-spacing:-.03em;margin-bottom:14px;}
+.drill-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+@media(min-width:560px){.drill-opts{grid-template-columns:repeat(4,1fr);}}
+.opt{padding:14px 10px;border-radius:12px;border:1px solid var(--line);font-weight:800;font-size:16px;
+  font-variant-numeric:tabular-nums;transition:.18s;}
+.opt:hover{border-color:var(--line2);background:rgba(255,255,255,.04);}
+.opt.ok{background:rgba(216,250,75,.16);border-color:var(--lime);color:var(--lime);}
+.opt.no{background:rgba(255,107,107,.14);border-color:#FF6B6B;color:#FF9B9B;}
+.drill-fb{margin-top:12px;font-size:14.5px;min-height:22px;color:var(--mut);}
+
+/* ============================================================
+   3D HEX CAROUSEL (Tageszeiten)
+   ============================================================ */
+.hex-scene{perspective:1200px;height:290px;position:relative;margin:6px 0 4px;touch-action:pan-y;}
+.hex{position:absolute;left:50%;top:50%;width:230px;height:210px;margin:-105px 0 0 -115px;
+  transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.9,.25,1);}
+.hex.drag{transition:none;}
+.face{position:absolute;inset:0;border-radius:18px;padding:20px 18px;backface-visibility:hidden;
+  border:1px solid var(--line2);background:linear-gradient(160deg,var(--card2),#0C0C10);
+  box-shadow:0 20px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;justify-content:space-between;}
+.face .ico{font-size:26px;line-height:1;}
+.face .de{font-size:23px;font-weight:900;letter-spacing:-.03em;}
+.face .art{font-size:12px;color:var(--mut);font-weight:600;}
+.face .ru{font-size:13.5px;color:#C4C4CE;}
+.face .hrs{font-size:11px;letter-spacing:.1em;color:var(--lime);font-weight:800;}
+.face .prep{font-size:12.5px;margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(216,250,75,.1);
+  color:var(--lime);font-weight:700;display:inline-block;}
+.face.night .prep{background:rgba(255,107,107,.14);color:#FF9B9B;}
+.hex-ctrl{display:flex;justify-content:center;gap:6px;margin-top:8px;}
+.hdot{width:8px;height:8px;border-radius:50%;background:var(--mut2);transition:.25s;}
+.hdot.on{background:var(--lime);width:22px;border-radius:99px;}
+
+/* ============================================================
+   WOCHENTAGE
+   ============================================================ */
+.days{display:flex;gap:12px;overflow-x:auto;padding:6px 0 18px;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding-left:var(--pad);padding-right:var(--pad);}
+.days::-webkit-scrollbar{display:none;}
+.day{flex:0 0 178px;height:238px;scroll-snap-align:center;perspective:900px;cursor:pointer;}
+.day-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.9,.25,1);}
+.day.flip .day-in{transform:rotateY(180deg);}
+.dface{position:absolute;inset:0;border-radius:18px;padding:18px;backface-visibility:hidden;
+  border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:space-between;}
+.dface .n{font-size:11px;letter-spacing:.16em;color:var(--mut2);font-weight:800;}
+.dface .de{font-size:24px;font-weight:900;letter-spacing:-.035em;line-height:1.05;}
+.dface .ru{font-size:13.5px;color:var(--mut);}
+.dface .art{font-size:12px;color:var(--lime);font-weight:800;letter-spacing:.06em;}
+.dface .flipicon{font-size:11px;color:var(--mut2);}
+.dback{transform:rotateY(180deg);background:linear-gradient(160deg,#2A8BBE,#1B6390);border-color:transparent;}
+.dback .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);font-weight:800;}
+.dback .why{font-size:14px;color:#fff;font-weight:600;line-height:1.4;}
+.dback .ex{font-size:12.5px;color:rgba(255,255,255,.85);}
+.day.we .dface{border-color:rgba(167,123,250,.4);background:linear-gradient(160deg,rgba(167,123,250,.13),var(--card));}
+
+/* ============================================================
+   PRÄPOSITIONEN — isometric 3D
+   ============================================================ */
+.iso-scene{height:400px;display:flex;align-items:center;justify-content:center;perspective:1100px;margin-bottom:6px;}
+.iso{transform-style:preserve-3d;transform:scale(.86) rotateX(56deg) rotateZ(-38deg);position:relative;
+  width:158px;height:158px;transition:transform .6s ease;}
+@media(min-width:760px){.iso-scene{height:440px;}.iso{transform:scale(1) rotateX(56deg) rotateZ(-38deg);}}
+.plate{position:absolute;inset:0;border-radius:18px;border:1px solid var(--line2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  transition:transform .45s cubic-bezier(.3,1.2,.4,1),box-shadow .35s,border-color .3s;cursor:pointer;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);}
+.plate .pw{font-size:30px;font-weight:900;letter-spacing:-.04em;}
+.plate .pd{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;opacity:.85;text-align:center;padding:0 8px;line-height:1.3;}
+.plate.p1{background:linear-gradient(150deg,rgba(216,250,75,.9),rgba(169,200,47,.75));color:#12140A;}
+.plate.p2{background:linear-gradient(150deg,rgba(167,123,250,.9),rgba(124,77,235,.78));color:#0B0713;}
+.plate.p3{background:linear-gradient(150deg,rgba(55,169,222,.9),rgba(29,106,150,.8));color:#04141C;}
+.iso-info{padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);min-height:170px;}
+.iso-info .h{font-size:26px;font-weight:900;letter-spacing:-.03em;}
+.iso-info .s{font-size:14px;color:var(--mut);margin:4px 0 12px;}
+.iso-info ul{margin:0;padding-left:0;list-style:none;display:grid;gap:7px;}
+.iso-info li{font-size:14.5px;padding-left:18px;position:relative;color:#D6D6DE;}
+.iso-info li::before{content:"";position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:2px;background:var(--lime);}
+.iso-info li b{color:var(--lime);}
+.iso-info li.x::before{background:#FF6B6B;}
+.iso-info li.x b{color:#FF6B6B;}
+.prep-more{display:grid;gap:8px;margin-top:12px;}
+@media(min-width:640px){.prep-more{grid-template-columns:repeat(2,1fr);}}
+.pm{padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:14px;}
+.pm b{color:var(--violet);font-weight:800;}
+.pm span{color:var(--mut);}
+
+/* ============================================================
+   TRAPS (morgen/morgens)
+   ============================================================ */
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.tchip{padding:11px 16px;border-radius:12px;border:1px solid var(--line);font-weight:700;font-size:15px;transition:.18s;}
+.tchip:hover{border-color:var(--line2);background:rgba(255,255,255,.04);}
+.tchip.on{background:var(--violet);color:#0B0713;border-color:var(--violet);}
+.tout{padding:18px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);min-height:120px;}
+.tout .w{font-size:26px;font-weight:900;color:var(--violet);letter-spacing:-.03em;}
+.tout .m{font-size:16px;margin:6px 0 10px;}
+.tout .e{font-size:14px;color:var(--mut);border-top:1px solid var(--line);padding-top:10px;}
+.tout .e b{color:var(--lime);}
+
+/* ============================================================
+   DIALOGE
+   ============================================================ */
+.dlg{border-radius:var(--r);border:1px solid var(--line);background:var(--card);padding:18px;margin-bottom:12px;}
+.dlg-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.dlg-h .ic{width:34px;height:34px;border-radius:10px;background:rgba(216,250,75,.12);display:grid;place-items:center;font-size:16px;flex:0 0 auto;}
+.dlg-h .ti{font-size:15px;font-weight:800;letter-spacing:-.01em;}
+.dlg-h .su{font-size:12px;color:var(--mut2);}
+.bub{max-width:88%;padding:11px 14px;border-radius:16px;margin-bottom:8px;font-size:15px;line-height:1.45;
+  cursor:pointer;transition:.2s;position:relative;}
+.bub.a{background:#1E1E25;border:1px solid var(--line);border-bottom-left-radius:5px;}
+.bub.b{background:rgba(167,123,250,.16);border:1px solid rgba(167,123,250,.3);margin-left:auto;border-bottom-right-radius:5px;}
+.bub:hover{border-color:var(--line2);}
+.bub .tr{display:block;font-size:13px;color:var(--mut);margin-top:0;max-height:0;overflow:hidden;
+  transition:max-height .3s ease,margin-top .3s ease,opacity .25s;opacity:0;}
+.bub.open .tr{max-height:80px;margin-top:6px;opacity:1;}
+.dlg-tip{font-size:12px;color:var(--mut2);margin-top:8px;}
+
+/* ============================================================
+   SÄTZE
+   ============================================================ */
+.satz-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none;}
+.satz-tabs::-webkit-scrollbar{display:none;}
+.stab{white-space:nowrap;padding:9px 15px;border-radius:99px;border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--mut);transition:.18s;}
+.stab.on{background:var(--lime);color:#12140A;border-color:var(--lime);}
+.satz-list{display:grid;gap:9px;}
+.satz{padding:15px 16px;border-radius:var(--r-s);background:var(--card);border:1px solid var(--line);transition:.2s;}
+.satz:hover{border-color:var(--line2);transform:translateX(3px);}
+.satz .de{font-size:16px;font-weight:700;letter-spacing:-.01em;}
+.satz .de b{color:var(--lime);}
+.satz .ru{font-size:13.5px;color:var(--mut);margin-top:4px;}
+
+/* ============================================================
+   HÄUFIGKEIT scale
+   ============================================================ */
+.scale{position:relative;padding:6px 0 0;}
+.scale-bar{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--lime),var(--violet),#FF6B6B);margin-bottom:16px;}
+.scale-items{display:grid;gap:8px;}
+@media(min-width:640px){.scale-items{grid-template-columns:repeat(2,1fr);}}
+.si{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);}
+.si .pct{font-size:11px;font-weight:800;color:var(--mut2);width:38px;flex:0 0 auto;font-variant-numeric:tabular-nums;}
+.si .de{font-weight:800;font-size:15px;}
+.si .ru{font-size:13px;color:var(--mut);margin-left:auto;}
+
+.units{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
+@media(min-width:760px){.units{grid-template-columns:repeat(4,1fr);}}
+.unit{padding:15px 14px;border-radius:var(--r-s);background:var(--card);border:1px solid var(--line);transition:.2s;}
+.unit:hover{border-color:var(--line2);transform:translateY(-3px);}
+.unit .a{font-size:11px;color:var(--violet);font-weight:800;letter-spacing:.06em;}
+.unit .d{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:2px 0;}
+.unit .r{font-size:12.5px;color:var(--mut);}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+.quiz{border-radius:var(--r);border:1px solid var(--line);background:var(--card);padding:22px 20px;}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut2);
+  letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin-bottom:14px;}
+.qbar{height:4px;border-radius:99px;background:rgba(255,255,255,.08);margin-bottom:20px;overflow:hidden;}
+.qbar i{display:block;height:100%;background:var(--lime);width:0;transition:width .4s ease;}
+.qtext{font-size:clamp(19px,5.2vw,26px);font-weight:800;letter-spacing:-.025em;margin-bottom:18px;line-height:1.25;}
+.qtext b{color:var(--lime);}
+.qopts{display:grid;gap:9px;}
+.qopt{text-align:left;padding:15px 16px;border-radius:12px;border:1px solid var(--line);font-size:15.5px;
+  font-weight:600;transition:.18s;display:flex;align-items:center;gap:11px;}
+.qopt:hover:not(:disabled){border-color:var(--line2);background:rgba(255,255,255,.04);}
+.qopt .k{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.07);display:grid;place-items:center;
+  font-size:12px;font-weight:800;color:var(--mut);flex:0 0 auto;}
+.qopt.ok{background:rgba(216,250,75,.14);border-color:var(--lime);}
+.qopt.ok .k{background:var(--lime);color:#12140A;}
+.qopt.no{background:rgba(255,107,107,.12);border-color:#FF6B6B;}
+.qopt.no .k{background:#FF6B6B;color:#2A0A0A;}
+.qopt:disabled{cursor:default;}
+.qfb{margin-top:14px;padding:14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+  font-size:14.5px;color:#D6D6DE;display:none;}
+.qfb.show{display:block;animation:pop .3s ease;}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.qfb b{color:var(--lime);}
+.qnext{margin-top:14px;width:100%;padding:15px;border-radius:12px;background:var(--violet);color:#0B0713;
+  font-weight:800;font-size:16px;display:none;}
+.qnext.show{display:block;}
+.qresult{text-align:center;padding:14px 0;}
+.qresult .score{font-size:64px;font-weight:900;color:var(--lime);letter-spacing:-.05em;line-height:1;}
+.qresult .verdict{font-size:17px;font-weight:700;margin:12px 0 6px;}
+.qresult .vsub{font-size:14.5px;color:var(--mut);max-width:420px;margin:0 auto 18px;}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.fin{padding:60px 0 40px;}
+.fin-card{border-radius:var(--r);padding:30px 22px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(167,123,250,.12),rgba(216,250,75,.04));position:relative;overflow:hidden;}
+.fin-card p{font-size:17px;line-height:1.6;color:#D9D9E1;}
+.fin-card .last{font-size:20px;font-weight:800;color:var(--lime);letter-spacing:-.02em;}
+footer{padding:26px 0 44px;text-align:center;color:var(--mut2);font-size:12.5px;border-top:1px solid var(--line);margin-top:34px;}
+footer a{color:var(--mut);text-decoration:none;}
+
+/* ============================================================
+   STELLAS — платформа
+   ============================================================ */
+.stellas{position:relative;}
+.stellas::before{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:min(100%,900px);height:1px;background:linear-gradient(90deg,transparent,var(--lime),transparent);opacity:.5;}
+.st-head{display:flex;align-items:center;gap:16px;margin-bottom:8px;}
+.st-logo{width:64px;height:64px;border-radius:16px;flex:0 0 auto;border:1px solid var(--line2);
+  box-shadow:0 10px 30px rgba(0,0,0,.6);}
+.st-name{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--lime);font-weight:800;}
+.st-tag{font-size:13px;color:var(--mut);}
+@media(min-width:760px){.st-logo{width:84px;height:84px;border-radius:20px;}}
+
+.feat{display:grid;gap:10px;margin-top:6px;}
+@media(min-width:640px){.feat{grid-template-columns:1fr 1fr;}}
+@media(min-width:980px){.feat{grid-template-columns:repeat(3,1fr);}}
+.ft{padding:18px;border-radius:var(--r-s);background:var(--card);border:1px solid var(--line);transition:.22s;}
+.ft:hover{border-color:var(--line2);transform:translateY(-3px);}
+.ft .n{font-size:23px;font-weight:900;color:var(--lime);letter-spacing:-.03em;line-height:1;}
+.ft .t{font-size:15.5px;font-weight:800;margin:7px 0 4px;letter-spacing:-.01em;}
+.ft .d{font-size:13.5px;color:var(--mut);line-height:1.45;}
+
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding:15px 16px;
+  border-radius:var(--r-s);background:rgba(216,250,75,.06);border:1px dashed rgba(216,250,75,.3);}
+.flow span{font-size:14px;font-weight:700;}
+.flow i{color:var(--lime);font-style:normal;}
+
+/* gallery */
+.gal{display:flex;gap:12px;overflow-x:auto;padding:4px 0 16px;scroll-snap-type:x mandatory;
+  scrollbar-width:none;margin:0 calc(var(--pad)*-1);padding-left:var(--pad);padding-right:var(--pad);}
+.gal::-webkit-scrollbar{display:none;}
+.gshot{flex:0 0 82%;max-width:520px;scroll-snap-align:center;border-radius:var(--r-s);overflow:hidden;
+  border:1px solid var(--line);background:var(--card);cursor:zoom-in;transition:.22s;position:relative;}
+.gshot:hover{border-color:var(--line2);transform:translateY(-3px);}
+.gshot img{width:100%;height:auto;display:block;}
+.gshot .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 12px;font-size:12.5px;font-weight:700;
+  line-height:1.35;text-shadow:0 1px 6px rgba(0,0,0,.9);
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.62) 42%,rgba(0,0,0,.95));}
+@media(min-width:760px){
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;margin:0;padding:4px 0 8px;}
+  .gshot{flex:none;max-width:none;}
+}
+.galhint{font-size:12.5px;color:var(--mut2);margin-top:2px;}
+
+/* reviews */
+.revs{display:grid;gap:12px;}
+@media(min-width:760px){.revs{grid-template-columns:1fr 1fr;}}
+@media(min-width:1040px){.revs{grid-template-columns:repeat(3,1fr);}}
+.rev{border-radius:var(--r-s);overflow:hidden;border:1px solid var(--line);background:var(--card);
+  cursor:zoom-in;transition:.22s;}
+.rev:hover{border-color:var(--line2);transform:translateY(-3px);}
+.rev img{width:100%;height:auto;display:block;}
+.quote{padding:20px;border-radius:var(--r-s);background:var(--card);border:1px solid var(--line);}
+.quote .stars{color:var(--lime);font-size:13px;letter-spacing:.14em;margin-bottom:9px;}
+.quote p{font-size:14.5px;color:#D6D6DE;line-height:1.55;font-style:italic;}
+.quote .who{font-size:13px;color:var(--mut);margin-top:10px;font-style:normal;font-weight:700;}
+.quote .who span{color:var(--mut2);font-weight:500;}
+
+/* pricing */
+.price{display:grid;gap:12px;margin-top:6px;}
+@media(min-width:860px){.price{grid-template-columns:repeat(3,1fr);align-items:stretch;}}
+.pc{padding:24px 20px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);
+  display:flex;flex-direction:column;position:relative;transition:.22s;}
+.pc:hover{border-color:var(--line2);}
+.pc .lvl{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:800;}
+.pc .amt{font-size:44px;font-weight:900;letter-spacing:-.045em;line-height:1;margin:12px 0 2px;}
+.pc .old{font-size:15px;color:var(--mut2);text-decoration:line-through;margin-bottom:10px;}
+.pc ul{list-style:none;margin:12px 0 18px;padding:0;display:grid;gap:8px;}
+.pc li{font-size:14px;color:#D0D0D9;padding-left:20px;position:relative;line-height:1.4;}
+.pc li::before{content:"✓";position:absolute;left:0;color:var(--lime);font-weight:900;font-size:13px;}
+.pc .go{margin-top:auto;display:block;text-align:center;padding:14px;border-radius:12px;font-weight:800;
+  font-size:15px;text-decoration:none;border:1px solid var(--line2);color:var(--txt);transition:.2s;}
+.pc .go:hover{background:rgba(255,255,255,.06);}
+.pc.best{border-color:rgba(216,250,75,.45);background:linear-gradient(165deg,rgba(216,250,75,.10),var(--card) 60%);}
+.pc.best .amt{color:var(--lime);}
+.pc.best .go{background:var(--violet);color:#0B0713;border-color:var(--violet);box-shadow:0 8px 30px rgba(167,123,250,.32);}
+.pc.best .go:hover{background:#B694FB;}
+.pc .flag{position:absolute;top:-11px;left:20px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  font-weight:900;background:var(--lime);color:#12140A;padding:5px 11px;border-radius:99px;}
+.gift{margin-top:12px;padding:14px 16px;border-radius:var(--r-s);background:rgba(167,123,250,.09);
+  border:1px solid rgba(167,123,250,.26);font-size:14px;color:#D6D6DE;}
+.gift b{color:var(--violet);}
+
+.exrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.ex-b{padding:10px 16px;border-radius:99px;border:1px solid var(--line);font-size:14px;font-weight:800;
+  color:#D6D6DE;background:var(--card);}
+
+.st-cta{margin-top:18px;padding:26px 20px;border-radius:var(--r);text-align:center;
+  border:1px solid rgba(216,250,75,.28);background:linear-gradient(160deg,rgba(216,250,75,.09),rgba(167,123,250,.06));}
+.st-cta h3{font-size:clamp(21px,5.4vw,28px);font-weight:900;letter-spacing:-.03em;margin-bottom:8px;}
+.st-cta p{font-size:14.5px;color:var(--mut);margin-bottom:18px;}
+.st-cta .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(4,4,6,.96);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:16px;}
+.lb.on{display:flex;animation:pop .22s ease;}
+.lb img{max-width:100%;max-height:82vh;border-radius:12px;border:1px solid var(--line2);object-fit:contain;}
+.lb-cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:13px;color:var(--mut);padding:0 60px;}
+.lb-x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;font-size:22px;
+  background:rgba(255,255,255,.08);border:1px solid var(--line2);display:grid;place-items:center;color:#fff;}
+.lb-nav{display:none;position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;
+  font-size:20px;background:rgba(255,255,255,.08);border:1px solid var(--line2);place-items:center;color:#fff;}
+.lb-nav.p{left:10px;} .lb-nav.n{right:10px;}
+@media(min-width:820px){.lb-nav{display:grid;}}
+.lb-swipe{position:absolute;bottom:52px;left:0;right:0;text-align:center;font-size:11.5px;color:var(--mut2);
+  letter-spacing:.1em;text-transform:uppercase;}
+@media(min-width:820px){.lb-swipe{display:none;}}
+.lb-nav:hover,.lb-x:hover{background:rgba(255,255,255,.16);}
+
+.totop{position:fixed;right:16px;bottom:16px;z-index:40;width:46px;height:46px;border-radius:50%;
+  background:rgba(20,20,24,.9);border:1px solid var(--line2);backdrop-filter:blur(10px);display:grid;place-items:center;
+  opacity:0;pointer-events:none;transition:.3s;font-size:18px;color:var(--lime);}
+.totop.on{opacity:1;pointer-events:auto;}
+</style>
+</head>
+<body>
+
+<div class="prog" id="prog"></div>
+
+<div class="bgfx">
+  <div class="grid"></div>
+  <div class="blob a"></div><div class="blob b"></div><div class="blob c"></div>
+</div>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top"><img src="assets/logo.jpg" alt="Stellas" width="30" height="30">ZEIT</a>
+    <div class="nav-links">
+      <a href="#uhr">Часы</a>
+      <a href="#halb">halb</a>
+      <a href="#tagesz">Сутки</a>
+      <a href="#tage">Дни</a>
+      <a href="#prep">um/am/im</a>
+      <a href="#dialoge">Диалоги</a>
+      <a href="#test">Тест</a>
+      <a href="#stellas" class="nav-cta">Платформа</a>
+    </div>
+    <button class="swbtn" id="swbtn" data-on="0">без мата</button>
+  </div>
+</nav>
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="badge">STELLAS DEUTSCH · A1–B1 · <b>DIE ZEIT</b></div>
+    <div class="hero-word">
+      <h1>ZEI<span class="fillT">T</span></h1>
+      <div class="hclock"><i class="h"></i><i class="m"></i></div>
+    </div>
+    <p class="hero-sub">Немецкое время. Часы, минуты, дни недели, предлоги и диалоги. <b>Крутится, вертится, объясняется.</b> Ни одной таблицы, которую невозможно запомнить.</p>
+
+    <div class="story">
+      <p>Я учил немецкий. Немецкий учил меня. Учил он меня <span class="sw" data-h="хуёво" data-s="плохо">хуёво</span>.</p>
+      <p>Дольше всего я не понимал время. Не падежи, не артикли. Время.</p>
+      <p>Потому что в немецком половина восьмого — это не половина восьмого.</p>
+      <p class="kick">Сейчас объясню. У вас уйдёт пятнадцать минут. У меня ушло два года.</p>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn btn-p" href="#uhr">Начать →</a>
+      <a class="btn btn-g" href="#test">Сразу тест</a>
+      <a class="btn btn-g" href="#stellas">Платформа A0–C1</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>11</b><span>разделов</span></div>
+      <div class="stat"><b>60+</b><span>готовых фраз</span></div>
+      <div class="stat"><b>4</b><span>диалога</span></div>
+      <div class="stat"><b>1</b><span>ловушка, из-за которой все опаздывают</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 01 UHR ================= -->
+<section class="sec" id="uhr">
+  <div class="wrap reveal">
+    <div class="sec-num">01 / DIE UHR</div>
+    <h2>Крути <em>стрелки</em></h2>
+    <p class="lead">Часы в немецком читаются двумя способами. Официально — на вокзале, в расписании, в новостях. По-человечески — везде остальное время. Возьми стрелку пальцем и тащи.</p>
+
+    <div class="clock-stage">
+      <div>
+        <div class="clock-3d">
+          <div class="clock-tilt">
+            <div class="clock-shadow"></div>
+            <div class="clock" id="clock">
+              <div class="ring"></div>
+              <div class="digi" id="digi">07:30</div>
+              <div class="hand hh" id="hh"></div>
+              <div class="hand mm" id="mm"></div>
+              <div class="pivot"></div>
+            </div>
+          </div>
+        </div>
+        <div class="dn-wrap"><span class="daynight" id="daynight">morgens</span></div>
+        <p class="hint">↑ тащи стрелки пальцем · минутная встаёт по пять</p>
+        <div class="ctrls" id="presets"></div>
+        <div class="ctrls"><button class="chip vi on" id="ampm">Переключить: день / ночь</button></div>
+      </div>
+
+      <div class="readouts">
+        <div class="ro off"><span class="tag">offiziell</span><span class="val" id="roOff">–<small>официально · 24 часа</small></span></div>
+        <div class="ro umg"><span class="tag">umgangs.</span><span class="val" id="roUmg">–<small>как говорят люди</small></span></div>
+        <div class="ro alt"><span class="tag">variante</span><span class="val" id="roAlt">–<small>тоже правильно</small></span></div>
+        <div class="ro ru"><span class="tag">рус</span><span class="val" id="roRu">–<small>перевод</small></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 COMPARE ================= -->
+<section class="sec">
+  <div class="wrap reveal">
+    <div class="sec-num">02 / ZWEI SYSTEME</div>
+    <h2>Два <span class="out">способа</span></h2>
+    <p class="lead">Один тупой и безотказный. Второй живой и с подвохом. Учить надо оба, но начинать — с тупого.</p>
+
+    <div class="cmp">
+      <div class="cmp-card">
+        <h3>Offiziell</h3>
+        <div class="sub">Вокзал, расписание, деловая встреча, новости</div>
+        <div class="formula">[час] Uhr [минуты] · 24 часа · без nach и vor</div>
+        <div class="exline"><span class="t">07:00</span><span class="d">sieben Uhr</span></div>
+        <div class="exline"><span class="t">13:45</span><span class="d">dreizehn Uhr fünfundvierzig</span></div>
+        <div class="exline"><span class="t">18:25</span><span class="d">achtzehn Uhr fünfundzwanzig</span></div>
+        <div class="exline"><span class="t">20:03</span><span class="d">zwanzig Uhr drei</span></div>
+        <p style="margin-top:14px;font-size:14px;color:var(--mut)">Тупо и надёжно. Если сомневаешься — говори так. Поймут всегда, никто не поморщится.</p>
+      </div>
+      <div class="cmp-card b">
+        <h3>Umgangssprachlich</h3>
+        <div class="sub">Улица, друзья, кафе, вся жизнь</div>
+        <div class="formula">12 часов · nach / vor / halb / Viertel</div>
+        <div class="exline"><span class="t">07:00</span><span class="d">sieben</span></div>
+        <div class="exline"><span class="t">13:45</span><span class="d">Viertel vor zwei</span></div>
+        <div class="exline"><span class="t">18:25</span><span class="d">fünf vor halb sieben</span></div>
+        <div class="exline"><span class="t">20:03</span><span class="d">kurz nach acht</span></div>
+        <p style="margin-top:14px;font-size:14px;color:rgba(255,255,255,.8)">Живая речь. Здесь и живёт ловушка со словом halb. О ней — через раздел.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 MINUTEN-RAD ================= -->
+<section class="sec">
+  <div class="wrap reveal">
+    <div class="sec-num">03 / DAS MINUTEN-RAD</div>
+    <h2>Колесо <em>минут</em></h2>
+    <p class="lead">Циферблат делится пополам. Правая половина — <b style="color:var(--lime)">nach</b>, «после». Левая — <b style="color:var(--violet)">vor</b>, «до». Жми на сектор.</p>
+
+    <div class="rad-stage">
+      <div class="rad-wrap"><svg class="rad-svg" id="rad" viewBox="0 0 260 260" aria-label="Колесо минут"></svg></div>
+      <div>
+        <div class="rad-out" id="radOut">
+          <div class="m">выбери сектор</div>
+          <div class="de">Minuten</div>
+          <div class="ru">Правая сторона — nach. Левая — vor.</div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--lime)"></i>nach — после часа</span>
+          <span><i style="background:var(--violet)"></i>vor — до часа</span>
+          <span><i style="background:var(--cyan)"></i>зона halb</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 HALB ================= -->
+<section class="sec" id="halb">
+  <div class="wrap reveal">
+    <div class="sec-num">04 / DIE HALB-FALLE</div>
+    <h2>Ловушка <em>halb</em></h2>
+
+    <div class="story" style="margin-bottom:22px">
+      <p>У меня была встреча. Встречу назначили на <b>halb sieben</b>. Я пришёл в семь тридцать.</p>
+      <p>Немец ушёл в шесть сорок.</p>
+      <p>Говорю, ты где был.</p>
+      <p>Он говорит, я был. В halb sieben.</p>
+      <p>Говорю, ну так полседьмого же... а, <span class="sw" data-h="блять" data-s="блин">блять</span>.</p>
+      <p class="kick">halb sieben — это 6:30. Немец смотрит не назад, а вперёд.</p>
+    </div>
+
+    <div class="trap">
+      <div class="warn">⚠ главная ошибка всех славян</div>
+      <div class="vs">
+        <div class="vs-box wrong">
+          <div class="who">как думает русский</div>
+          <div class="big">7:30</div>
+          <div class="note">«половина СЕДЬМОГО прошла»</div>
+        </div>
+        <div class="vs-mid">≠</div>
+        <div class="vs-box right">
+          <div class="who">как думает немец</div>
+          <div class="big">6:30</div>
+          <div class="note">«половина ДО семи»</div>
+        </div>
+      </div>
+      <div class="rule">
+        <div class="r1">halb X = X минус 30 минут</div>
+        <div class="r2">Немец называет тот час, к которому идёт. Половина пути до семи — это 6:30. halb eins = 12:30. halb zwei = 13:30. halb acht = 7:30 или 19:30.</div>
+      </div>
+
+      <div class="drill">
+        <div class="q">Тренажёр. Сколько это?</div>
+        <div class="qbig" id="drillQ">halb neun</div>
+        <div class="drill-opts" id="drillOpts"></div>
+        <div class="drill-fb" id="drillFb"></div>
+      </div>
+    </div>
+
+    <div class="grid3" style="margin-top:14px">
+      <div class="card"><div style="font-size:19px;font-weight:800;color:var(--lime)">fünf vor halb sechs</div><div style="color:var(--mut);font-size:14px;margin-top:6px">17:25 — пять минут до половины шестого. Да, немцы считают от половины. Привыкнешь.</div></div>
+      <div class="card"><div style="font-size:19px;font-weight:800;color:var(--lime)">fünf nach halb sechs</div><div style="color:var(--mut);font-size:14px;margin-top:6px">17:35 — пять минут после половины. Логично же. Ну, почти.</div></div>
+      <div class="card"><div style="font-size:19px;font-weight:800;color:var(--violet)">drei Viertel sechs</div><div style="color:var(--mut);font-size:14px;margin-top:6px">17:45 — так говорят на востоке и юге. «Три четверти до шести». Услышишь — не пугайся.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 TAGESZEITEN ================= -->
+<section class="sec" id="tagesz">
+  <div class="wrap reveal">
+    <div class="sec-num">05 / TAGESZEITEN</div>
+    <h2>Сутки <span class="out">по-немецки</span></h2>
+    <p class="lead">Шесть кусков суток. Пять раз говорим <b style="color:var(--lime)">am</b>. Один раз — <b style="color:#FF9B9B">in der</b>. Ночь всегда особенная. Тащи вбок или жми точки.</p>
+
+    <div class="hex-scene" id="hexScene">
+      <div class="hex" id="hex"></div>
+    </div>
+    <div class="hex-ctrl" id="hexDots"></div>
+
+    <div class="card" style="margin-top:20px">
+      <p style="font-size:15px;color:#D6D6DE;margin:0">
+        <b style="color:var(--lime)">am Morgen</b> — утром (один раз). &nbsp;·&nbsp;
+        <b style="color:var(--lime)">morgens</b> — по утрам (всегда). &nbsp;·&nbsp;
+        <b style="color:#FF9B9B">in der Nacht</b> — ночью. Не «am Nacht». Никогда. Ночь — женского рода, и ей нужен свой предлог.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 MORGEN TRAP ================= -->
+<section class="sec">
+  <div class="wrap reveal">
+    <div class="sec-num">06 / DIE MORGEN-FALLE</div>
+    <h2>Одно слово, <em>четыре смысла</em></h2>
+    <p class="lead">Я говорил «morgen Morgen». Немцы делали лицо. Лицо было вежливое, но всё было понятно.</p>
+
+    <div class="tchips" id="tchips"></div>
+    <div class="tout" id="tout"></div>
+  </div>
+</section>
+
+<!-- ================= 07 WOCHENTAGE ================= -->
+<section class="sec" id="tage">
+  <div class="wrap reveal">
+    <div class="sec-num">07 / WOCHENTAGE</div>
+    <h2>Семь <em>дней</em></h2>
+    <p class="lead">Все семь — мужского рода. Все. <b style="color:var(--lime)">der</b> и точка. Это единственный подарок, который немецкий язык сделал человечеству. Жми на карточку — перевернётся.</p>
+  </div>
+  <div class="wrap"><div class="days reveal" id="days"></div></div>
+  <div class="wrap reveal">
+    <div class="grid2">
+      <div class="card">
+        <div style="font-size:20px;font-weight:800">am Montag</div>
+        <div style="color:var(--mut);font-size:14.5px;margin-top:6px">В понедельник. Один конкретный. «Am Montag habe ich einen Termin.»</div>
+      </div>
+      <div class="card">
+        <div style="font-size:20px;font-weight:800;color:var(--lime)">montags</div>
+        <div style="color:var(--mut);font-size:14.5px;margin-top:6px">По понедельникам. Всегда, регулярно. Маленькая буква, -s на конце. «Montags gehe ich ins Fitnessstudio.»</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 08 PRÄPOSITIONEN ================= -->
+<section class="sec" id="prep">
+  <div class="wrap reveal">
+    <div class="sec-num">08 / PRÄPOSITIONEN</div>
+    <h2><em>um</em> / am / im</h2>
+    <p class="lead">Три этажа времени. Чем крупнее отрезок — тем выше этаж. Жми на плиту.</p>
+
+    <div class="iso-scene">
+      <div class="iso" id="iso">
+        <div class="plate p1" data-k="um" data-tx="-74" data-ty="74"  data-tz="0"><span class="pw">um</span><span class="pd">точка на часах</span></div>
+        <div class="plate p2" data-k="am" data-tx="0"   data-ty="0"   data-tz="58"><span class="pw">am</span><span class="pd">день · часть дня</span></div>
+        <div class="plate p3" data-k="im" data-tx="74"  data-ty="-74" data-tz="116"><span class="pw">im</span><span class="pd">месяц · сезон</span></div>
+      </div>
+    </div>
+
+    <div class="iso-info" id="isoInfo"></div>
+
+    <div class="prep-more">
+      <div class="pm"><b>von … bis …</b> <span>— с… до…</span><br><span style="color:#D6D6DE">von neun bis siebzehn Uhr</span></div>
+      <div class="pm"><b>ab</b> <span>— начиная с</span><br><span style="color:#D6D6DE">ab 18 Uhr habe ich Zeit</span></div>
+      <div class="pm"><b>gegen</b> <span>— около, примерно</span><br><span style="color:#D6D6DE">gegen acht komme ich</span></div>
+      <div class="pm"><b>zwischen … und …</b> <span>— между</span><br><span style="color:#D6D6DE">zwischen acht und neun</span></div>
+      <div class="pm"><b>seit</b> <span>— с (и до сих пор)</span><br><span style="color:#D6D6DE">seit zwei Jahren</span></div>
+      <div class="pm"><b>vor / nach</b> <span>— до / после</span><br><span style="color:#D6D6DE">nach der Arbeit</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 09 DIALOGE ================= -->
+<section class="sec" id="dialoge">
+  <div class="wrap reveal">
+    <div class="sec-num">09 / DIALOGE</div>
+    <h2>Живые <em>разговоры</em></h2>
+    <p class="lead">Четыре сцены, в которых ты окажешься. Жми на реплику — покажет перевод.</p>
+    <div id="dialoge"></div>
+    <div id="dlgHost"></div>
+  </div>
+</section>
+
+<!-- ================= 10 SÄTZE ================= -->
+<section class="sec">
+  <div class="wrap reveal">
+    <div class="sec-num">10 / SÄTZE</div>
+    <h2>Готовые <em>фразы</em></h2>
+    <p class="lead">Не учи грамматику — учи предложения целиком. Быстрее и работает.</p>
+    <div class="satz-tabs" id="satzTabs"></div>
+    <div class="satz-list" id="satzList"></div>
+  </div>
+</section>
+
+<!-- ================= 11 ZEITWÖRTER ================= -->
+<section class="sec">
+  <div class="wrap reveal">
+    <div class="sec-num">11 / ZEITWÖRTER</div>
+    <h2>Слова <span class="out">про время</span></h2>
+
+    <h3 style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 14px">Как часто</h3>
+    <div class="scale">
+      <div class="scale-bar"></div>
+      <div class="scale-items" id="freq"></div>
+    </div>
+
+    <h3 style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:30px 0 14px">Единицы</h3>
+    <div class="units" id="units"></div>
+
+    <h3 style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:30px 0 14px">Когда</h3>
+    <div class="units" id="whens"></div>
+  </div>
+</section>
+
+<!-- ================= TEST ================= -->
+<section class="sec" id="test">
+  <div class="wrap reveal">
+    <div class="sec-num">TEST / DIE PRÜFUNG</div>
+    <h2>Проверь <em>себя</em></h2>
+    <p class="lead">Восемь вопросов. Врать некому — ты один.</p>
+    <div class="quiz" id="quiz"></div>
+  </div>
+</section>
+
+<!-- ================= STELLAS ================= -->
+<section class="sec stellas" id="stellas">
+  <div class="wrap reveal">
+    <div class="sec-num">STELLAS / DIE PLATTFORM</div>
+
+    <div class="st-head">
+      <img class="st-logo" src="assets/logo.jpg" alt="Логотип Stellas" width="84" height="84">
+      <div>
+        <div class="st-name">Stellas Deutsch</div>
+        <div class="st-tag">платформа немецкого · A0 → C1</div>
+      </div>
+    </div>
+
+    <h2>Это был <em>один раздел</em></h2>
+    <p class="lead">Их там триста десять.</p>
+
+    <div class="story" style="margin-bottom:26px">
+      <p>Вы только что потратили пятнадцать минут на одну тему. На время.</p>
+      <p>Теперь представьте, что таких разборов — 310. От А0 до С1.</p>
+      <p>Мы не придумывали их за столом. У нас были разговорные клубы для тех, кто уже живёт в Германии. Через них прошло больше ста человек. Гайды выросли из вопросов, которые эти люди задавали в среду вечером.</p>
+      <p class="kick">Поэтому там нет темы «мой любимый цвет». Там есть поход к врачу.</p>
+    </div>
+
+    <div class="feat">
+      <div class="ft"><div class="n">310+</div><div class="t">гайдов A0–C1</div><div class="d">Грамматика, лексика, реальные фразы. Ровно в той подаче, что вы читали выше.</div></div>
+      <div class="ft"><div class="n">2500+</div><div class="t">слов с озвучкой</div><div class="d">Не список для зубрёжки. Транскрипция и звук — чтобы узнавать на слух.</div></div>
+      <div class="ft"><div class="n">∞</div><div class="t">доступ навсегда</div><div class="d">Купил один раз. Обновления бесплатно, срок не сгорает.</div></div>
+      <div class="ft"><div class="n">📴</div><div class="t">работает оффлайн</div><div class="d">Платформа в Notion — ставится приложением на телефон и ноутбук.</div></div>
+      <div class="ft"><div class="n">🎬</div><div class="t">фильмы, книги, подкасты</div><div class="d">Уже разложены по уровням. Не надо гуглить, что смотреть на А2.</div></div>
+      <div class="ft"><div class="n">📊</div><div class="t">трекер и флеш-карты</div><div class="d">Ставишь цель, идёшь по урокам, видишь прогресс. Плюс экзамены и диалоги.</div></div>
+    </div>
+
+    <div class="flow">
+      <span>В каждом гайде:</span>
+      <span>объяснение</span><i>→</i><span>видео</span><i>→</i><span>упражнения</span><i>→</i><span>ответы с разбором</span>
+    </div>
+  </div>
+
+  <!-- gallery -->
+  <div class="wrap reveal" style="margin-top:34px">
+    <h3 style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 6px">Как это выглядит</h3>
+    <p class="galhint">жми на скриншот — откроется крупно</p>
+  </div>
+  <div class="wrap"><div class="gal reveal" id="gal"></div></div>
+
+  <!-- gemini format -->
+  <div class="wrap reveal">
+    <h3 style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:22px 0 14px">Новый формат: гайд как приложение</h3>
+    <p class="lead" style="margin-bottom:16px">Лексику мы переделали полностью. Теперь каждая экзаменационная тема — интерактивное приложение.</p>
+    <div class="feat">
+      <div class="ft"><div class="n">01</div><div class="t">Словарь</div><div class="d">20+ слов и 15+ фраз уровня B2–C1. Транскрипция по МФА, примеры в сложном контексте, озвучка у каждого слова и примера.</div></div>
+      <div class="ft"><div class="n">02</div><div class="t">Аутентичный текст</div><div class="d">4–5 абзацев как из немецкой газеты. Тапаешь предложение — получаешь перевод. Можно слушать целиком.</div></div>
+      <div class="ft"><div class="n">03</div><div class="t">Диалоги</div><div class="d">Три штуки разной сложности — от бытового разговора до конфликтной ситуации. Каждая реплика озвучена.</div></div>
+      <div class="ft"><div class="n">04</div><div class="t">Тест</div><div class="d">6 вопросов по лексике и грамматике. Не галочка, а разбор: почему этот ответ верный, а тот нет.</div></div>
+      <div class="ft"><div class="n">05</div><div class="t">Чат с ИИ</div><div class="d">Выбираешь собеседника и пишешь по-немецки. Строгий, дружелюбный, сложный — зависит от темы.</div></div>
+      <div class="ft"><div class="n">06</div><div class="t">Пазл из фраз</div><div class="d">Собираешь предложение руками. Ошибку подсвечивает, верный порядок — зачитывает вслух.</div></div>
+    </div>
+
+    <h3 style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:26px 0 12px">Подготовка к экзаменам</h3>
+    <div class="exrow">
+      <span class="ex-b">Goethe</span><span class="ex-b">telc</span><span class="ex-b">DTZ</span>
+      <span class="ex-b">ÖSD</span><span class="ex-b">TestDaF</span>
+    </div>
+    <p style="font-size:14px;color:var(--mut);margin-top:12px">Плюс блоки для тех, кто переезжает: какие экзамены сдавать, как искать работу, что учить в первую очередь.</p>
+  </div>
+
+  <!-- reviews -->
+  <div class="wrap reveal" style="margin-top:38px">
+    <h3 style="font-size:16px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 6px">Что пишут</h3>
+    <p class="galhint" style="margin-bottom:14px">скриншоты из переписки · жми, чтобы открыть крупно</p>
+    <div class="revs" id="revs"></div>
+
+    <div class="revs" style="margin-top:12px">
+      <div class="quote"><div class="stars">★★★★★</div>
+        <p>«Занимаюсь в спикинг-клубе и материалы беру с платформы — очень много нужной лексики, и, что важно, всё чётко распределено по темам. Очень довольна, что всё могу найти в одном месте.»</p>
+        <div class="who">Марина К. <span>· спикинг-клуб</span></div></div>
+      <div class="quote"><div class="stars">★★★★★</div>
+        <p>«Зазубривание по стандартным книжкам удовольствия не приносит. А здесь — и скорость, и результат. За такой кладезь знаний не жалко заплатить, эта инвестиция окупается сполна.»</p>
+        <div class="who">Андрей Б. <span>· был скептиком</span></div></div>
+      <div class="quote"><div class="stars">★★★★★</div>
+        <p>«Кажется, только благодаря твоим объяснениям мудрёной немецкой грамматики получилось сдать этот тест.»</p>
+        <div class="who">Екатерина <span>· сдала B1, Hören und Lesen 42/45</span></div></div>
+    </div>
+  </div>
+
+  <!-- pricing -->
+  <div class="wrap reveal" style="margin-top:40px">
+    <h2 style="font-size:clamp(26px,7vw,42px)">Сколько <em>стоит</em></h2>
+    <p class="lead">Дешевле одного занятия с репетитором. Доступ — навсегда.</p>
+
+    <div class="price">
+      <div class="pc">
+        <div class="lvl">Уровень A0–A2</div>
+        <div class="amt">20 €</div>
+        <ul><li>С нуля до A2</li><li>Грамматика, лексика, фразы</li><li>Трекер и упражнения</li><li>Доступ навсегда</li></ul>
+        <a class="go" href="https://app.lava.top/801303618?tabId=products&sort=published" target="_blank" rel="noopener">Взять A0–A2</a>
+      </div>
+      <div class="pc best">
+        <div class="flag">выгоднее всего</div>
+        <div class="lvl">Полный курс A0–C1</div>
+        <div class="amt">30 €</div>
+        <div class="old">вместо 40 €</div>
+        <ul><li>Обе платформы целиком</li><li>310+ гайдов, 2500+ слов</li><li>Экзамены: Goethe, telc, DTZ, ÖSD, TestDaF</li><li>Все обновления бесплатно</li></ul>
+        <a class="go" href="https://app.lava.top/801303618?tabId=products&sort=published" target="_blank" rel="noopener">Забрать всё за 30 €</a>
+      </div>
+      <div class="pc">
+        <div class="lvl">Уровень B1–C1</div>
+        <div class="amt">20 €</div>
+        <ul><li>От B1 до C1</li><li>Интерактивные гайды-приложения</li><li>Чат с ИИ и аутентичные тексты</li><li>Доступ навсегда</li></ul>
+        <a class="go" href="https://app.lava.top/801303618?tabId=products&sort=published" target="_blank" rel="noopener">Взять B1–C1</a>
+      </div>
+    </div>
+
+    <div class="gift">🎁 <b>В подарок:</b> платформа A0–A2 на украинском языке.</div>
+
+    <div class="st-cta">
+      <h3>Пятнадцать минут вы уже вложили</h3>
+      <p>Осталось решить, продолжать самому или взять готовое.</p>
+      <div class="row">
+        <a class="btn btn-p" href="https://app.lava.top/801303618?tabId=products&sort=published" target="_blank" rel="noopener">Забрать платформу →</a>
+        <a class="btn btn-g" href="https://t.me/stellasdeutsch" target="_blank" rel="noopener">Задать вопрос в телеграм</a>
+      </div>
+    </div>
+
+    <div class="story" style="margin-top:26px">
+      <p>Я закрыл кофейню. Закрыл ресторан. Закрыл видеопродакшн.</p>
+      <p class="kick">Платформу не закрыл. Значит, работает.</p>
+    </div>
+  </div>
+</section>
+
+<!-- lightbox -->
+<div class="lb" id="lb">
+  <button class="lb-x" id="lbX" aria-label="Закрыть">✕</button>
+  <button class="lb-nav p" id="lbP" aria-label="Назад">‹</button>
+  <img id="lbImg" src="" alt="">
+  <button class="lb-nav n" id="lbN" aria-label="Вперёд">›</button>
+  <div class="lb-swipe">свайп ← → · <span id="lbNum"></span></div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<!-- ================= FINALE ================= -->
+<section class="fin">
+  <div class="wrap reveal">
+    <div class="fin-card">
+      <p>Время я выучил. Немецкий — не до конца.</p>
+      <p>Но когда мне говорят halb sieben, я больше не прихожу в семь тридцать.</p>
+      <p>Прихожу в шесть тридцать. И жду.</p>
+      <p class="last">Потому что немцы приходят в шесть двадцать восемь.</p>
+    </div>
+  </div>
+  <footer><div class="wrap">
+    <img src="assets/logo.jpg" alt="Stellas" width="44" height="44" style="border-radius:12px;margin:0 auto 12px;border:1px solid var(--line)">
+    <div style="margin-bottom:8px"><b style="color:var(--txt)">ZEIT</b> · немецкое время без таблиц</div>
+    <div style="margin-bottom:10px">Платформа <a href="https://app.lava.top/801303618?tabId=products&sort=published" target="_blank" rel="noopener" style="color:var(--lime)">Stellas Deutsch</a> · A0–C1 · вопросы: <a href="https://t.me/stellasdeutsch" target="_blank" rel="noopener">@stellasdeutsch</a></div>
+    <div style="color:var(--mut2);font-size:11.5px">Скриншоты отзывов публикуются с согласия авторов, персональные данные скрыты.</div>
+  </div></footer>
+</section>
+
+<button class="totop" id="totop" aria-label="Наверх">↑</button>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const pad = n => String(n).padStart(2,'0');
+
+/* ============================================================
+   GERMAN NUMBER WORDS
+   ============================================================ */
+const ONES=['','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun'];
+const TEENS=['zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn'];
+const TENS=['','zehn','zwanzig','dreißig','vierzig','fünfzig'];
+function numWord(n){
+  if(n===0) return 'null';
+  if(n===1) return 'eins';
+  if(n<10) return ONES[n];
+  if(n<20) return TEENS[n-10];
+  const t=Math.floor(n/10), o=n%10;
+  return o ? ONES[o]+'und'+TENS[t] : TENS[t];
+}
+const H12=['zwölf','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf'];
+const h12w = h => H12[h%12];
+
+function offiziell(h,m){
+  const hw = (h===1) ? 'ein' : numWord(h);
+  return hw+' Uhr'+(m? ' '+numWord(m) : '');
+}
+function umgangs(h,m){
+  const cur=h12w(h), nxt=h12w(h+1);
+  if(m===0)  return {main:cur+' Uhr',       alt:'Punkt '+cur};
+  if(m===15) return {main:'Viertel nach '+cur, alt:'fünfzehn nach '+cur};
+  if(m===30) return {main:'halb '+nxt,         alt:'dreißig nach '+cur};
+  if(m===45) return {main:'Viertel vor '+nxt,  alt:'drei Viertel '+nxt};
+  if(m===25) return {main:'fünf vor halb '+nxt, alt:'fünfundzwanzig nach '+cur};
+  if(m===35) return {main:'fünf nach halb '+nxt, alt:'fünfundzwanzig vor '+nxt};
+  if(m===20) return {main:'zwanzig nach '+cur, alt:'zehn vor halb '+nxt};
+  if(m===40) return {main:'zwanzig vor '+nxt,  alt:'zehn nach halb '+nxt};
+  if(m<30)   return {main:numWord(m)+' nach '+cur, alt:'kurz nach '+cur};
+  return {main:numWord(60-m)+' vor '+nxt, alt:'kurz vor '+nxt};
+}
+function ruTime(h,m){
+  const H=['двенадцать','час','два','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать'];
+  if(m===0) return 'ровно '+H[h%12];
+  if(m===30) return H[h%12]+' тридцать';
+  return H[h%12]+' '+m;
+}
+function tagesteil(h){
+  if(h>=5 && h<10)  return 'morgens';
+  if(h>=10 && h<12) return 'vormittags';
+  if(h>=12 && h<14) return 'mittags';
+  if(h>=14 && h<18) return 'nachmittags';
+  if(h>=18 && h<22) return 'abends';
+  return 'nachts';
+}
+
+/* ============================================================
+   SWEAR TOGGLE
+   ============================================================ */
+(function(){
+  const btn=$('#swbtn'); let soft=false;
+  btn.addEventListener('click',()=>{
+    soft=!soft;
+    btn.dataset.on = soft?'1':'0';
+    btn.textContent = soft?'вернуть как было':'без мата';
+    $$('.sw').forEach(el=>{ el.textContent = soft ? el.dataset.s : el.dataset.h; });
+  });
+})();
+
+/* ============================================================
+   SCROLL: progress + reveal + totop
+   ============================================================ */
+(function(){
+  const prog=$('#prog'), top=$('#totop');
+  function onScroll(){
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    const p=h>0 ? (window.scrollY/h)*100 : 0;
+    prog.style.width=p+'%';
+    top.classList.toggle('on', window.scrollY>700);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  top.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  },{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+  $$('.reveal').forEach(el=>io.observe(el));
+})();
+
+/* ============================================================
+   01 — INTERACTIVE CLOCK
+   ============================================================ */
+(function(){
+  const clock=$('#clock'), hh=$('#hh'), mm=$('#mm');
+  const digi=$('#digi'), dn=$('#daynight');
+  let H=7, M=30;   // H in 0..23
+
+  // tick marks + numbers
+  for(let i=0;i<12;i++){
+    const a=i*30, rad=(a-90)*Math.PI/180;
+    const lbl=document.createElement('div');
+    lbl.className='numlbl'+([0,3,6,9].includes(i)?' q':'');
+    lbl.textContent = i===0?12:i;
+    lbl.style.left = (50+Math.cos(rad)*39)+'%';
+    lbl.style.top  = (50+Math.sin(rad)*39)+'%';
+    clock.appendChild(lbl);
+  }
+
+  function render(){
+    const mAng=M*6, hAng=(H%12)*30+M*0.5;
+    mm.style.transform='translateX(-50%) rotate('+mAng+'deg)';
+    hh.style.transform='translateX(-50%) rotate('+hAng+'deg)';
+    digi.textContent=pad(H)+':'+pad(M);
+    dn.textContent=tagesteil(H);
+    const u=umgangs(H,M);
+    $('#roOff').innerHTML = offiziell(H,M)+'<small>официально · 24 часа</small>';
+    $('#roUmg').innerHTML = u.main+'<small>как говорят люди</small>';
+    $('#roAlt').innerHTML = u.alt+'<small>тоже правильно</small>';
+    $('#roRu').innerHTML  = ruTime(H,M)+'<small>перевод</small>';
+    $$('#presets .chip').forEach(c=>c.classList.toggle('on', +c.dataset.h===H && +c.dataset.m===M));
+  }
+
+  // presets
+  [[7,0],[8,15],[12,30],[13,45],[18,25],[20,50]].forEach(([h,m])=>{
+    const b=document.createElement('button');
+    b.className='chip'; b.dataset.h=h; b.dataset.m=m;
+    b.textContent=pad(h)+':'+pad(m);
+    b.addEventListener('click',()=>{H=h;M=m;render();});
+    $('#presets').appendChild(b);
+  });
+  $('#ampm').addEventListener('click',()=>{ H=(H+12)%24; render(); });
+
+  // drag
+  let grab=null, prevM=M;
+  function local(e){
+    const r=clock.getBoundingClientRect();
+    const R=r.width/2;
+    const x=e.clientX-(r.left+R), y=e.clientY-(r.top+r.height/2);
+    let deg=(Math.atan2(y,x)*180/Math.PI+90+360)%360;
+    return {x,y,R,deg};
+  }
+  function angleAt(e){ return local(e).deg; }
+  // tip of a hand, in local px, given its angle and length as a fraction of the radius
+  function tip(deg,frac,R){
+    const t=(deg-90)*Math.PI/180;
+    return [Math.cos(t)*frac*R, Math.sin(t)*frac*R];
+  }
+  clock.addEventListener('pointerdown',e=>{
+    const p=local(e);
+    const hAng=((H%12)*30+M*0.5)%360, mAng=(M*6)%360;
+    // hour hand reaches 0.52R, minute hand 0.74R — pick the tip nearest the finger
+    const [hx,hy]=tip(hAng,0.52,p.R), [mx,my]=tip(mAng,0.74,p.R);
+    const dh=Math.hypot(p.x-hx,p.y-hy), dm=Math.hypot(p.x-mx,p.y-my);
+    grab = dh < dm ? 'h' : 'm';
+    prevM=M;
+    hh.classList.add('dragging'); mm.classList.add('dragging');
+    clock.setPointerCapture(e.pointerId);
+    move(e);
+  });
+  clock.addEventListener('pointermove',e=>{ if(grab) { e.preventDefault(); move(e); } });
+  function endDrag(){ grab=null; hh.classList.remove('dragging'); mm.classList.remove('dragging'); }
+  clock.addEventListener('pointerup',endDrag);
+  clock.addEventListener('pointercancel',endDrag);
+
+  function move(e){
+    const deg=angleAt(e);
+    if(grab==='m'){
+      const nm=(Math.round(deg/30)*5)%60;
+      if(prevM>=45 && nm<=15) H=(H+1)%24;
+      else if(prevM<=15 && nm>=45) H=(H+23)%24;
+      M=nm; prevM=nm;
+    }else{
+      const nh=Math.round(deg/30)%12;
+      const half = H>=12 ? 12 : 0;
+      H = half + (nh%12);
+    }
+    render();
+  }
+  render();
+})();
+
+/* ============================================================
+   03 — MINUTEN-RAD
+   ============================================================ */
+(function(){
+  const svg=$('#rad'), out=$('#radOut');
+  const C=130, R=115, r=68;
+  const DATA=[
+    {m:0,  de:'X Uhr',              ru:'ровно',            ex:'Es ist <b>acht Uhr</b>. — Восемь ровно.', c:'c'},
+    {m:5,  de:'fünf nach X',        ru:'пять минут после', ex:'<b>fünf nach acht</b> = 8:05', c:'n'},
+    {m:10, de:'zehn nach X',        ru:'десять после',     ex:'<b>zehn nach acht</b> = 8:10', c:'n'},
+    {m:15, de:'Viertel nach X',     ru:'четверть после',   ex:'<b>Viertel nach acht</b> = 8:15', c:'n'},
+    {m:20, de:'zwanzig nach X',     ru:'двадцать после',   ex:'тоже: <b>zehn vor halb neun</b>', c:'n'},
+    {m:25, de:'fünf vor halb X+1',  ru:'пять до половины', ex:'<b>fünf vor halb neun</b> = 8:25', c:'c'},
+    {m:30, de:'halb X+1',           ru:'половина СЛЕДУЮЩЕГО часа', ex:'<b>halb neun</b> = 8:30, не 9:30!', c:'c'},
+    {m:35, de:'fünf nach halb X+1', ru:'пять после половины', ex:'<b>fünf nach halb neun</b> = 8:35', c:'c'},
+    {m:40, de:'zwanzig vor X+1',    ru:'двадцать до',      ex:'тоже: <b>zehn nach halb neun</b>', c:'v'},
+    {m:45, de:'Viertel vor X+1',    ru:'без четверти',     ex:'<b>Viertel vor neun</b> = 8:45', c:'v'},
+    {m:50, de:'zehn vor X+1',       ru:'без десяти',       ex:'<b>zehn vor neun</b> = 8:50', c:'v'},
+    {m:55, de:'fünf vor X+1',       ru:'без пяти',         ex:'<b>fünf vor neun</b> = 8:55', c:'v'}
+  ];
+  const COL={n:'#D8FA4B', v:'#A77BFA', c:'#37A9DE'};
+  const pt=(a,rr)=>{const t=(a-90)*Math.PI/180;return [C+Math.cos(t)*rr, C+Math.sin(t)*rr];};
+
+  DATA.forEach((d,i)=>{
+    const a1=i*30-1.2, a2=a1+27.6;
+    const [x1,y1]=pt(a1,R),[x2,y2]=pt(a2,R),[x3,y3]=pt(a2,r),[x4,y4]=pt(a1,r);
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r} ${r} 0 0 0 ${x4} ${y4} Z`);
+    p.setAttribute('fill',COL[d.c]);
+    p.setAttribute('fill-opacity', d.c==='c' ? '.9' : '.62');
+    p.setAttribute('class','sect'); p.dataset.i=i;
+    svg.appendChild(p);
+    const [lx,ly]=pt(i*30+12.6,(R+r)/2);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',lx); t.setAttribute('y',ly+4);
+    t.setAttribute('text-anchor','middle'); t.setAttribute('class','lbl');
+    t.setAttribute('fill', d.c==='n'?'#12140A':'#0B0713');
+    t.textContent=d.m===0?':00':':'+pad(d.m);
+    svg.appendChild(t);
+  });
+  const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  ring.setAttribute('cx',C);ring.setAttribute('cy',C);ring.setAttribute('r',r-6);
+  ring.setAttribute('fill','#0D0D11');ring.setAttribute('stroke','rgba(255,255,255,.12)');
+  svg.appendChild(ring);
+  const ctr=document.createElementNS('http://www.w3.org/2000/svg','text');
+  ctr.setAttribute('x',C);ctr.setAttribute('y',C-4);ctr.setAttribute('text-anchor','middle');
+  ctr.setAttribute('fill','#D8FA4B');ctr.setAttribute('font-size','17');ctr.setAttribute('font-weight','900');
+  ctr.textContent='8:00'; svg.appendChild(ctr);
+  const ctr2=document.createElementNS('http://www.w3.org/2000/svg','text');
+  ctr2.setAttribute('x',C);ctr2.setAttribute('y',C+16);ctr2.setAttribute('text-anchor','middle');
+  ctr2.setAttribute('fill','#8B8B96');ctr2.setAttribute('font-size','10');ctr2.setAttribute('letter-spacing','1.5');
+  ctr2.textContent='пример'; svg.appendChild(ctr2);
+
+  svg.addEventListener('click',e=>{
+    const s=e.target.closest('.sect'); if(!s) return;
+    const d=DATA[+s.dataset.i];
+    $$('.sect',svg).forEach(x=>x.classList.remove('on'));
+    s.classList.add('on');
+    ctr.textContent='8:'+pad(d.m);
+    out.innerHTML=`<div class="m">минута :${pad(d.m)}</div>
+      <div class="de">${d.de}</div><div class="ru">${d.ru}</div>
+      <div class="ex">${d.ex}</div>`;
+  });
+})();
+
+/* ============================================================
+   04 — HALB DRILL
+   ============================================================ */
+(function(){
+  const Q=[
+    {w:'halb neun',  a:'8:30',  o:['8:30','9:30','8:00','9:00'],  n:'neun = 9. Минус 30 минут = 8:30.'},
+    {w:'halb eins',  a:'12:30', o:['12:30','1:30','13:00','11:30'], n:'eins = 1 (или 13). Минус полчаса = 12:30.'},
+    {w:'halb sechs', a:'5:30',  o:['5:30','6:30','6:00','5:00'],  n:'sechs = 6. Значит 5:30.'},
+    {w:'halb zwölf', a:'11:30', o:['11:30','12:30','11:00','12:00'], n:'zwölf = 12. Значит 11:30.'},
+    {w:'halb drei',  a:'2:30',  o:['2:30','3:30','3:00','2:00'],  n:'drei = 3. Значит 2:30.'}
+  ];
+  let i=0;
+  const qEl=$('#drillQ'), oEl=$('#drillOpts'), fEl=$('#drillFb');
+  function draw(){
+    const q=Q[i]; qEl.textContent=q.w; fEl.textContent=''; oEl.innerHTML='';
+    q.o.forEach(o=>{
+      const b=document.createElement('button'); b.className='opt'; b.textContent=o;
+      b.addEventListener('click',()=>{
+        if(oEl.dataset.done) return;
+        oEl.dataset.done='1';
+        $$('.opt',oEl).forEach(x=>{
+          if(x.textContent===q.a) x.classList.add('ok');
+          else if(x===b) x.classList.add('no');
+          x.disabled=true;
+        });
+        fEl.innerHTML = (o===q.a?'✓ Верно. ':'✗ Мимо. ')+q.n+' <span style="color:var(--violet);font-weight:700">Дальше →</span>';
+        fEl.style.cursor='pointer';
+        fEl.onclick=()=>{ i=(i+1)%Q.length; delete oEl.dataset.done; fEl.onclick=null; draw(); };
+      });
+      oEl.appendChild(b);
+    });
+  }
+  draw();
+})();
+
+/* ============================================================
+   05 — 3D HEX CAROUSEL
+   ============================================================ */
+(function(){
+  const TZ=[
+    {ic:'🌅', de:'der Morgen',     ru:'утро',          hrs:'06 – 10', prep:'am Morgen · morgens'},
+    {ic:'☕', de:'der Vormittag',  ru:'до полудня',    hrs:'10 – 12', prep:'am Vormittag · vormittags'},
+    {ic:'🍽', de:'der Mittag',     ru:'полдень',       hrs:'12 – 14', prep:'am Mittag · mittags'},
+    {ic:'🌤', de:'der Nachmittag', ru:'после обеда',   hrs:'14 – 18', prep:'am Nachmittag · nachmittags'},
+    {ic:'🌆', de:'der Abend',      ru:'вечер',         hrs:'18 – 22', prep:'am Abend · abends'},
+    {ic:'🌙', de:'die Nacht',      ru:'ночь',          hrs:'22 – 06', prep:'in der Nacht · nachts', night:true}
+  ];
+  const hex=$('#hex'), scene=$('#hexScene'), dots=$('#hexDots');
+  const RAD=200;
+  TZ.forEach((t,i)=>{
+    const f=document.createElement('div');
+    f.className='face'+(t.night?' night':'');
+    f.style.transform='rotateY('+(i*60)+'deg) translateZ('+RAD+'px)';
+    f.innerHTML=`<div><div class="ico">${t.ic}</div>
+      <div class="de" style="margin-top:8px">${t.de.split(' ')[1]}</div>
+      <div class="art">${t.de.split(' ')[0]}</div></div>
+      <div><div class="ru">${t.ru}</div><div class="hrs">${t.hrs}</div>
+      <span class="prep">${t.prep}</span></div>`;
+    hex.appendChild(f);
+    const d=document.createElement('button'); d.className='hdot'+(i===0?' on':'');
+    d.addEventListener('click',()=>{ idx=i; auto=false; apply(); });
+    dots.appendChild(d);
+  });
+  let idx=0, auto=true, rot=0, dragging=false, startX=0, startRot=0;
+  function apply(){
+    rot=-idx*60;
+    hex.style.transform='translateZ(-'+RAD+'px) rotateY('+rot+'deg)';
+    $$('.hdot',dots).forEach((d,i)=>d.classList.toggle('on', i===((idx%6)+6)%6));
+  }
+  apply();
+  setInterval(()=>{ if(auto && !dragging){ idx++; apply(); } },3800);
+
+  scene.addEventListener('pointerdown',e=>{
+    dragging=true; auto=false; startX=e.clientX; startRot=rot;
+    hex.classList.add('drag'); scene.setPointerCapture(e.pointerId);
+  });
+  scene.addEventListener('pointermove',e=>{
+    if(!dragging) return;
+    rot=startRot+(e.clientX-startX)*0.42;
+    hex.style.transform='translateZ(-'+RAD+'px) rotateY('+rot+'deg)';
+  });
+  function up(){
+    if(!dragging) return;
+    dragging=false; hex.classList.remove('drag');
+    idx=Math.round(-rot/60); apply();
+  }
+  scene.addEventListener('pointerup',up);
+  scene.addEventListener('pointercancel',up);
+})();
+
+/* ============================================================
+   06 — MORGEN TRAP
+   ============================================================ */
+(function(){
+  const T=[
+    {w:'morgen',       m:'завтра',       e:'<b>Morgen</b> habe ich frei. — Завтра у меня выходной. Маленькая буква, значит завтра.'},
+    {w:'der Morgen',   m:'утро',         e:'Der <b>Morgen</b> ist kalt. — Утро холодное. Большая буква + артикль der.'},
+    {w:'morgens',      m:'по утрам',     e:'<b>Morgens</b> trinke ich Kaffee. — По утрам я пью кофе. Регулярно, всегда.'},
+    {w:'heute Morgen', m:'сегодня утром',e:'<b>Heute Morgen</b> war ich müde. — Сегодня утром я был уставший.'},
+    {w:'morgen früh',  m:'завтра утром', e:'Wir treffen uns <b>morgen früh</b>. — Встретимся завтра утром. НЕ «morgen Morgen». Так не говорят. Я говорил.'},
+    {w:'übermorgen',   m:'послезавтра',  e:'<b>Übermorgen</b> fliege ich. — Послезавтра я улетаю. Бонус: <b>vorgestern</b> — позавчера.'}
+  ];
+  const wrap=$('#tchips'), out=$('#tout');
+  function show(i){
+    $$('.tchip',wrap).forEach((c,j)=>c.classList.toggle('on', i===j));
+    out.innerHTML=`<div class="w">${T[i].w}</div><div class="m">${T[i].m}</div><div class="e">${T[i].e}</div>`;
+  }
+  T.forEach((t,i)=>{
+    const b=document.createElement('button'); b.className='tchip'; b.textContent=t.w;
+    b.addEventListener('click',()=>show(i)); wrap.appendChild(b);
+  });
+  show(0);
+})();
+
+/* ============================================================
+   07 — WOCHENTAGE
+   ============================================================ */
+(function(){
+  const D=[
+    {de:'Montag',    ru:'понедельник', why:'От Mond — Луна. День Луны.',                    ex:'Am Montag beginnt die Arbeit.'},
+    {de:'Dienstag',  ru:'вторник',     why:'От бога Tyr (Ziu). День войны.',                ex:'Dienstags habe ich Deutschkurs.'},
+    {de:'Mittwoch',  ru:'среда',       why:'Буквально «середина недели». Единственный день без бога.', ex:'Am Mittwoch bin ich frei.'},
+    {de:'Donnerstag',ru:'четверг',     why:'От Donar (Тор). Donner — гром.',                ex:'Wir sehen uns am Donnerstag.'},
+    {de:'Freitag',   ru:'пятница',     why:'От богини Freya. День любви.',                  ex:'Freitags gehe ich aus.'},
+    {de:'Samstag',   ru:'суббота',     why:'На севере говорят Sonnabend — «вечер перед воскресеньем».', ex:'Am Samstag schlafe ich lange.', we:1},
+    {de:'Sonntag',   ru:'воскресенье', why:'От Sonne — Солнце. День Солнца.',               ex:'Sonntags sind alle Läden zu.', we:1}
+  ];
+  const host=$('#days');
+  D.forEach((d,i)=>{
+    const el=document.createElement('div');
+    el.className='day'+(d.we?' we':'');
+    el.innerHTML=`<div class="day-in">
+      <div class="dface">
+        <div><div class="n">TAG ${i+1}</div><div class="art">der</div></div>
+        <div><div class="de">${d.de}</div><div class="ru">${d.ru}</div></div>
+        <div class="flipicon">жми ↻</div>
+      </div>
+      <div class="dface dback">
+        <div class="t">почему так</div>
+        <div class="why">${d.why}</div>
+        <div class="ex">${d.ex}</div>
+      </div></div>`;
+    el.addEventListener('click',()=>el.classList.toggle('flip'));
+    host.appendChild(el);
+  });
+})();
+
+/* ============================================================
+   08 — PRÄPOSITIONEN ISO
+   ============================================================ */
+(function(){
+  const INFO={
+    um:{h:'um',s:'точное время на часах',items:[
+      ['um <b>acht Uhr</b>','в восемь часов'],
+      ['um <b>halb sieben</b>','в полседьмого'],
+      ['<b>Um wie viel Uhr</b> kommst du?','Во сколько ты придёшь?'],
+      ['um <b>Mitternacht</b>','в полночь']],x:null},
+    am:{h:'am',s:'день недели · часть дня · дата',items:[
+      ['am <b>Montag</b>','в понедельник'],
+      ['am <b>Abend</b>','вечером'],
+      ['am <b>Wochenende</b>','на выходных'],
+      ['am <b>3. Mai</b>','третьего мая']],x:['<b>in der Nacht</b> — ночью. Здесь am не работает.','исключение']},
+    im:{h:'im',s:'месяц · время года · год',items:[
+      ['im <b>Januar</b>','в январе'],
+      ['im <b>Sommer</b>','летом'],
+      ['im <b>Jahr 2026</b>','в 2026 году'],
+      ['im <b>Moment</b>','в данный момент']],x:['<b>2026</b> без предлога тоже верно: «Ich komme 2026.»','можно и так']}
+  };
+  const iso=$('#iso'), info=$('#isoInfo');
+  function show(k){
+    const d=INFO[k];
+    info.innerHTML=`<div class="h">${d.h}</div><div class="s">${d.s}</div><ul>`+
+      d.items.map(([a,b])=>`<li>${a} <span style="color:var(--mut)">— ${b}</span></li>`).join('')+
+      (d.x?`<li class="x"><b>!</b> ${d.x[0]}</li>`:'')+'</ul>';
+    $$('.plate',iso).forEach(p=>{
+      const on = p.dataset.k===k;
+      p.style.transform='translate3d('+p.dataset.tx+'px,'+p.dataset.ty+'px,'+(+p.dataset.tz+(on?36:0))+'px)';
+      p.style.boxShadow = on ? '0 26px 60px rgba(0,0,0,.7), 0 0 0 2px rgba(255,255,255,.5)' : '0 18px 40px rgba(0,0,0,.5)';
+    });
+  }
+  $$('.plate',iso).forEach(p=>p.addEventListener('click',()=>show(p.dataset.k)));
+  show('um');
+
+  // gentle parallax tilt on scroll
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting) return;
+  }),{threshold:.2});
+  io.observe(iso);
+  window.addEventListener('scroll',()=>{
+    const r=iso.getBoundingClientRect();
+    if(r.bottom<0||r.top>window.innerHeight) return;
+    const p=(r.top+r.height/2-window.innerHeight/2)/window.innerHeight;
+    const sc = window.innerWidth<760 ? .86 : 1;
+    iso.style.transform='scale('+sc+') rotateX(56deg) rotateZ('+(-38+p*16)+'deg)';
+  },{passive:true});
+})();
+
+/* ============================================================
+   09 — DIALOGE
+   ============================================================ */
+(function(){
+  const DLG=[
+    {ic:'🚶',ti:'На улице',su:'спросить время у прохожего',l:[
+      ['a','Entschuldigung, wie spät ist es?','Извините, который час?'],
+      ['b','Es ist Viertel nach drei.','Пятнадцать минут четвёртого.'],
+      ['a','Danke schön!','Большое спасибо!'],
+      ['b','Bitte, gern.','Пожалуйста, не за что.']]},
+    {ic:'📅',ti:'Назначить встречу',su:'и не облажаться с halb',l:[
+      ['a','Wann treffen wir uns?','Когда встречаемся?'],
+      ['b','Wie wäre es am Freitag um halb acht?','Как насчёт пятницы в полвосьмого?'],
+      ['a','Halb acht — das ist 19:30, oder?','Полвосьмого — это 19:30, да?'],
+      ['b','Genau. Vor dem Abendessen.','Именно. Перед ужином.'],
+      ['a','Passt. Bis Freitag!','Годится. До пятницы!']]},
+    {ic:'🚆',ti:'На вокзале',su:'здесь только offizielle Uhrzeit',l:[
+      ['a','Wann fährt der nächste Zug nach Berlin?','Когда следующий поезд на Берлин?'],
+      ['b','Um sechzehn Uhr zweiundvierzig, Gleis 7.','В 16:42, платформа 7.'],
+      ['a','Und wie lange dauert die Fahrt?','А сколько едет?'],
+      ['b','Ungefähr zwei Stunden.','Примерно два часа.']]},
+    {ic:'⏰',ti:'Опоздание',su:'фразы, которые придётся выучить',l:[
+      ['a','Du kommst zu spät.','Ты опаздываешь.'],
+      ['b','Ich weiß. Der Bus hatte Verspätung.','Знаю. Автобус задержался.'],
+      ['a','Wir waren um acht verabredet. Jetzt ist es zwanzig nach acht.','Мы договаривались на восемь. Сейчас двадцать минут девятого.'],
+      ['b','Es tut mir wirklich leid.','Мне правда очень жаль.']]}
+  ];
+  const host=$('#dlgHost');
+  DLG.forEach(d=>{
+    const el=document.createElement('div'); el.className='dlg';
+    el.innerHTML=`<div class="dlg-h"><div class="ic">${d.ic}</div>
+      <div><div class="ti">${d.ti}</div><div class="su">${d.su}</div></div></div>`+
+      d.l.map(([s,de,ru])=>`<div class="bub ${s}">${de}<span class="tr">${ru}</span></div>`).join('')+
+      `<div class="dlg-tip">жми на реплику — покажет перевод</div>`;
+    el.addEventListener('click',e=>{
+      const b=e.target.closest('.bub'); if(b) b.classList.toggle('open');
+    });
+    host.appendChild(el);
+  });
+})();
+
+/* ============================================================
+   10 — SÄTZE
+   ============================================================ */
+(function(){
+  const S={
+    'Вопросы':[
+      ['Wie spät ist es?','Который час?'],
+      ['Wie viel Uhr ist es?','Сколько времени?'],
+      ['Um wie viel Uhr beginnt der Film?','Во сколько начинается фильм?'],
+      ['Wann hast du Zeit?','Когда у тебя есть время?'],
+      ['Wie lange dauert das?','Сколько это длится?'],
+      ['Hast du morgen Zeit?','У тебя завтра есть время?']],
+    'Ответы':[
+      ['Es ist <b>zehn nach fünf</b>.','Десять минут шестого.'],
+      ['Es ist <b>Punkt zwölf</b>.','Ровно двенадцать.'],
+      ['<b>Um acht Uhr</b>, wie immer.','В восемь, как всегда.'],
+      ['<b>Gegen sieben</b> bin ich da.','Около семи я буду.'],
+      ['Ich habe <b>keine Zeit</b>.','У меня нет времени.'],
+      ['<b>Frag mich später</b>.','Спроси меня позже.']],
+    'Расписание':[
+      ['Ich stehe <b>um sieben Uhr</b> auf.','Я встаю в семь.'],
+      ['Der Unterricht beginnt <b>um neun</b> und endet <b>um halb eins</b>.','Занятие начинается в девять и заканчивается в 12:30.'],
+      ['Ich arbeite <b>von neun bis siebzehn Uhr</b>.','Я работаю с девяти до пяти.'],
+      ['<b>Am Wochenende</b> schlafe ich lange.','На выходных я долго сплю.'],
+      ['<b>Montags</b> habe ich Sport.','По понедельникам у меня спорт.'],
+      ['Das Geschäft ist <b>ab acht</b> geöffnet.','Магазин открыт с восьми.']],
+    'Встречи':[
+      ['Der Termin ist <b>am Dienstag um 14 Uhr</b>.','Приём во вторник в 14:00.'],
+      ['Können wir das <b>verschieben</b>?','Можем перенести?'],
+      ['Passt es dir <b>am Donnerstag</b>?','Тебе подходит в четверг?'],
+      ['Ich bin <b>pünktlich</b>.','Я приду вовремя.'],
+      ['Wir sind <b>um acht verabredet</b>.','Мы договорились на восемь.'],
+      ['<b>Bis später!</b> / <b>Bis morgen!</b>','До скорого! / До завтра!']],
+    'Опоздания':[
+      ['Ich komme <b>zu spät</b>.','Я опаздываю.'],
+      ['Ich bin <b>fünf Minuten</b> zu spät.','Я на пять минут опаздываю.'],
+      ['<b>Beeil dich!</b>','Поторопись!'],
+      ['Wir haben <b>noch zehn Minuten</b>.','У нас ещё десять минут.'],
+      ['Die Zeit <b>läuft</b>.','Время идёт.'],
+      ['<b>Es ist schon spät.</b>','Уже поздно.']]
+  };
+  const tabs=$('#satzTabs'), list=$('#satzList');
+  const keys=Object.keys(S);
+  function show(k){
+    $$('.stab',tabs).forEach(t=>t.classList.toggle('on',t.textContent===k));
+    list.innerHTML=S[k].map(([de,ru])=>`<div class="satz"><div class="de">${de}</div><div class="ru">${ru}</div></div>`).join('');
+  }
+  keys.forEach(k=>{
+    const b=document.createElement('button'); b.className='stab'; b.textContent=k;
+    b.addEventListener('click',()=>show(k)); tabs.appendChild(b);
+  });
+  show(keys[0]);
+})();
+
+/* ============================================================
+   11 — ZEITWÖRTER
+   ============================================================ */
+(function(){
+  const F=[['100%','immer','всегда'],['90%','fast immer','почти всегда'],['80%','meistens','чаще всего'],
+    ['60%','oft','часто'],['40%','manchmal','иногда'],['20%','selten','редко'],
+    ['5%','fast nie','почти никогда'],['0%','nie','никогда']];
+  $('#freq').innerHTML=F.map(([p,de,ru])=>
+    `<div class="si"><span class="pct">${p}</span><span class="de">${de}</span><span class="ru">${ru}</span></div>`).join('');
+
+  const U=[['die','Sekunde','секунда'],['die','Minute','минута'],['die','Stunde','час'],['der','Tag','день'],
+    ['die','Woche','неделя'],['der','Monat','месяц'],['das','Jahr','год'],['die','Uhrzeit','время на часах']];
+  $('#units').innerHTML=U.map(([a,d,r])=>
+    `<div class="unit"><div class="a">${a}</div><div class="d">${d}</div><div class="r">${r}</div></div>`).join('');
+
+  const W=[['','jetzt','сейчас'],['','gleich','сейчас (через минуту)'],['','sofort','немедленно'],['','später','позже'],
+    ['','früher','раньше'],['','heute','сегодня'],['','gestern','вчера'],['','vorgestern','позавчера'],
+    ['','täglich','ежедневно'],['','wöchentlich','еженедельно'],['','monatlich','ежемесячно'],['','jährlich','ежегодно']];
+  $('#whens').innerHTML=W.map(([a,d,r])=>
+    `<div class="unit"><div class="a">&nbsp;</div><div class="d">${d}</div><div class="r">${r}</div></div>`).join('');
+})();
+
+/* ============================================================
+   TEST
+   ============================================================ */
+(function(){
+  const Q=[
+    {q:'<b>halb zehn</b> — это сколько?', o:['9:30','10:30','9:00','10:00'], c:0,
+     n:'halb X = X минус 30. zehn = 10, значит 9:30. Немец смотрит вперёд, а не назад.'},
+    {q:'Как сказать <b>7:15</b> по-человечески?', o:['Viertel vor sieben','Viertel nach sieben','halb sieben','sieben Viertel'], c:1,
+     n:'nach — после. Пятнадцать минут ПОСЛЕ семи = Viertel nach sieben.'},
+    {q:'Официально <b>13:45</b> звучит как…', o:['Viertel vor zwei','dreizehn Uhr fünfundvierzig','ein Uhr fünfundvierzig','halb zwei'], c:1,
+     n:'Официально — 24 часа и просто [час] Uhr [минуты]. Никаких vor и nach.'},
+    {q:'Какой предлог с днём недели?', o:['in Montag','um Montag','am Montag','im Montag'], c:2,
+     n:'am Montag. Я говорил «in Montag». Немцы делали лицо.'},
+    {q:'<b>Ночью</b> — это…', o:['am Nacht','in der Nacht','um Nacht','im Nacht'], c:1,
+     n:'in der Nacht. Единственная часть суток с другим предлогом. Ночь особенная.'},
+    {q:'<b>morgen früh</b> означает…', o:['рано утром сегодня','по утрам','завтра утром','послезавтра'], c:2,
+     n:'morgen früh = завтра утром. «morgen Morgen» не говорят. Даже не пробуй.'},
+    {q:'<b>18:25</b> в разговорной речи —', o:['fünf vor halb sieben','fünf nach halb sieben','fünfundzwanzig vor sieben','halb sechs'], c:0,
+     n:'25 минут — это пять минут ДО половины седьмого. fünf vor halb sieben.'},
+    {q:'«По понедельникам я хожу в зал» —', o:['Am Montag gehe ich…','Montags gehe ich…','Im Montag gehe ich…','Um Montag gehe ich…'], c:1,
+     n:'montags — с маленькой буквы и с -s. Это про регулярность.'}
+  ];
+  const host=$('#quiz');
+  let i=0, score=0, locked=false;
+
+  function render(){
+    if(i>=Q.length) return result();
+    const q=Q[i]; locked=false;
+    host.innerHTML=`
+      <div class="qhead"><span>Вопрос ${i+1} / ${Q.length}</span><span>${score} верных</span></div>
+      <div class="qbar"><i style="width:${(i/Q.length)*100}%"></i></div>
+      <div class="qtext">${q.q}</div>
+      <div class="qopts">${q.o.map((o,j)=>
+        `<button class="qopt" data-j="${j}"><span class="k">${'ABCD'[j]}</span><span>${o}</span></button>`).join('')}</div>
+      <div class="qfb" id="qfb"></div>
+      <button class="qnext" id="qnext">Дальше →</button>`;
+    $$('.qopt',host).forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.j)));
+    $('#qnext').addEventListener('click',()=>{i++;render();});
+  }
+  function pick(j){
+    if(locked) return; locked=true;
+    const q=Q[i];
+    if(j===q.c) score++;
+    $$('.qopt',host).forEach(b=>{
+      const k=+b.dataset.j;
+      if(k===q.c) b.classList.add('ok');
+      else if(k===j) b.classList.add('no');
+      b.disabled=true;
+    });
+    const fb=$('#qfb');
+    fb.innerHTML=(j===q.c?'<b>Верно.</b> ':'<b>Не то.</b> ')+q.n;
+    fb.classList.add('show');
+    $('#qnext').classList.add('show');
+    $('#qnext').textContent = i===Q.length-1 ? 'Результат →' : 'Дальше →';
+  }
+  function result(){
+    let v,s;
+    if(score<=3){ v='Пока плохо.'; s='Но я в свой первый год был хуже. Пролистай наверх, покрути часы. Это не стыдно — это просто ещё не выучено.'; }
+    else if(score<=5){ v='Нормально.'; s='Базу поймал, ловушки ещё щёлкают по лбу. Перечитай раздел про halb и предлоги — там всё, что ты потерял.'; }
+    else if(score<=7){ v='Хорошо.'; s='Ты уже не опоздаешь на встречу. Осталась мелочёвка, она добирается практикой, а не чтением.'; }
+    else { v='Отлично.'; s='Ты знаешь немецкое время лучше, чем я знал его через год жизни там. Иди договаривайся о встречах.'; }
+    host.innerHTML=`<div class="qresult">
+      <div class="score">${score}/${Q.length}</div>
+      <div class="verdict">${v}</div>
+      <div class="vsub">${s}</div>
+      <button class="btn btn-g" id="again">Пройти заново</button></div>`;
+    $('#again').addEventListener('click',()=>{i=0;score=0;render();});
+  }
+  render();
+})();
+
+/* ============================================================
+   STELLAS — галерея, отзывы, лайтбокс
+   ============================================================ */
+(function(){
+  const SHOTS=[
+    ['assets/platform/p1-home.jpg','Главная — навигация, заметки, подборки по уровню'],
+    ['assets/platform/p2-guides.jpg','Каталог гайдов по грамматике'],
+    ['assets/platform/p3-guide.jpg','Гайд изнутри: объяснение, видео, упражнения'],
+    ['assets/platform/p4-words.jpg','Словарь с озвучкой и транскрипцией'],
+    ['assets/platform/p5-builder.jpg','Пазл: собираешь фразу и слушаешь результат'],
+    ['assets/platform/p6-tracker.jpg','Трекер прогресса'],
+    ['assets/platform/p7-work.jpg','Блок для работы и переезда'],
+    ['assets/platform/p8-situations.jpg','Лексика по ситуациям: врач, магазин, документы']
+  ];
+  const REVS=[
+    ['assets/reviews/r1.jpg','Отзыв: «всё удобно и понятно — даже если раньше с таким не сталкивался»'],
+    ['assets/reviews/r2.jpg','Отзыв о структуре материалов'],
+    ['assets/reviews/r3.jpg','Отзыв о самостоятельном обучении'],
+    ['assets/reviews/r4.jpg','Отзыв о подаче материала'],
+    ['assets/reviews/r5.jpg','Развёрнутый отзыв о платформе'],
+    ['assets/reviews/r6.jpg','Отзыв новичка с нуля'],
+    ['assets/reviews/r7-cert.jpg','Сертификат Deutsch-Test für Zuwanderer, B1 — персональные данные закрыты владельцем']
+  ];
+
+  const gal=$('#gal'), revs=$('#revs');
+  SHOTS.forEach(([src,cap],i)=>{
+    const d=document.createElement('div'); d.className='gshot'; d.dataset.set='s'; d.dataset.i=i;
+    d.innerHTML=`<img src="${src}" alt="${cap}" loading="lazy" decoding="async"><div class="cap">${cap}</div>`;
+    gal.appendChild(d);
+  });
+  REVS.forEach(([src,cap],i)=>{
+    const d=document.createElement('div'); d.className='rev'; d.dataset.set='r'; d.dataset.i=i;
+    d.innerHTML=`<img src="${src}" alt="${cap}" loading="lazy" decoding="async">`;
+    revs.appendChild(d);
+  });
+
+  // lightbox
+  const lb=$('#lb'), lbImg=$('#lbImg'), lbCap=$('#lbCap');
+  let list=SHOTS, idx=0;
+  function open(set,i){
+    list = set==='s' ? SHOTS : REVS; idx=i; paint();
+    lb.classList.add('on'); document.body.style.overflow='hidden';
+  }
+  function paint(){
+    lbImg.src=list[idx][0]; lbImg.alt=list[idx][1]; lbCap.textContent=list[idx][1];
+    $('#lbNum').textContent=(idx+1)+' / '+list.length;
+  }
+  function close(){ lb.classList.remove('on'); document.body.style.overflow=''; lbImg.src=''; }
+  function step(d){ idx=(idx+d+list.length)%list.length; paint(); }
+
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('[data-set]');
+    if(t){ open(t.dataset.set, +t.dataset.i); }
+  });
+  $('#lbX').addEventListener('click',close);
+  $('#lbP').addEventListener('click',e=>{e.stopPropagation();step(-1);});
+  $('#lbN').addEventListener('click',e=>{e.stopPropagation();step(1);});
+  lb.addEventListener('click',e=>{ if(e.target===lb) close(); });
+  document.addEventListener('keydown',e=>{
+    if(!lb.classList.contains('on')) return;
+    if(e.key==='Escape') close();
+    else if(e.key==='ArrowLeft') step(-1);
+    else if(e.key==='ArrowRight') step(1);
+  });
+  // swipe on mobile
+  let sx=null;
+  lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+  lb.addEventListener('touchend',e=>{
+    if(sx===null) return;
+    const dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>50) step(dx<0?1:-1);
+    sx=null;
+  },{passive:true});
+})();
+
+})();
+</script>
+</body>
+</html>
