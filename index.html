@@ -429,16 +429,6 @@ section{padding:96px 0}
 }
 .mac-base::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
   width:13%;height:7px;background:#101216;border-radius:0 0 8px 8px}
-.iphone{
-  width:min(210px,52vw);position:relative;z-index:2;margin:-40px auto 0;
-  border-radius:38px;padding:10px;background:#0B0B0D;
-  border:1px solid #2E323A;
-  box-shadow:0 34px 80px rgba(0,0,0,.65);
-}
-.iphone::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);
-  width:70px;height:20px;border-radius:11px;background:#0B0B0D;z-index:3;border:1px solid #1B1E24}
-.iphone .scr{border-radius:29px;overflow:hidden;aspect-ratio:9/18;position:relative}
-.iphone .scr img{width:100%;height:100%;object-fit:cover;object-position:left top}
 .mock-note{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut2);text-align:center;margin-top:26px}
 .shots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
 .shots button{
@@ -525,8 +515,6 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
   .prices{grid-template-columns:repeat(3,1fr)}
   .pstats{grid-template-columns:repeat(4,1fr)}
   .f-grid{grid-template-columns:2fr 1fr 1fr 1fr}
-  .iphone{position:absolute;right:3%;bottom:-30px;margin:0}
-  .macbook{margin-right:130px;margin-left:0}
 }
 @media (min-width:1200px){
   .prods{grid-template-columns:repeat(4,1fr)}
@@ -856,9 +844,6 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
       <div class="macbook">
         <div class="mac-screen"><img src="assets/platform/p1-home.jpg" alt="Платформа Stellas в Notion — главная страница" id="mac-img"></div>
         <div class="mac-base"></div>
-      </div>
-      <div class="iphone" aria-hidden="true">
-        <div class="scr"><img src="assets/platform/p4-words.jpg" alt=""></div>
       </div>
     </div>
     <div class="mock-note rv">notion → приложение на телефон и ноутбук → работает офлайн</div>
