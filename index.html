@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZEIT® — немецкое время | Stellas</title>
+<script defer src="assets/gsap-bundle.min.js"></script>
 <meta name="description" content="Немецкое время: Uhrzeit, ловушка halb, Viertel, предлоги um/am/im, диалоги и тест. Урок от платформы Stellas — 340+ гайдов A0–C1.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
@@ -526,6 +527,149 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
   html{scroll-behavior:auto}
 }
 </style>
+<style data-polish>
+/* === one real station clock runs through the whole lesson; copper is flat, no fog, no glow === */
+:root{--mut:#B3BCC5;--mut2:#95A0AB;--cop:#E3AC71;--line:rgba(236,240,244,.2);--panel:#171F29;--e:cubic-bezier(.22,1,.36,1);
+  --st:url(media/tx-stein.webp) 0 0/256px;--v:linear-gradient(rgba(10,13,18,.55) 0 0);--vp:linear-gradient(rgba(23,31,41,.6) 0 0);
+  --face:url(media/uhr.webp) 49.4% 29.8%/233.1% 233.1%}
+body{background:var(--v),var(--st),var(--bg);font-size:17px;font-weight:350}
+section,.ticker{background:transparent!important}
+#uhr,#praep,section[style*="bg2"]{background:linear-gradient(rgba(14,18,25,.6) 0 0),var(--st),#121923!important}
+.hero-fog,.frame-mini{display:none}
+.wrap{width:min(var(--maxw),100% - 36px)}
+.copper-t{background:var(--st),var(--cop);-webkit-background-clip:text;background-clip:text}
+.h-sec b.copper-t{background:none;color:var(--cop)}
+#prog{background:var(--cop);height:3px}
+header,header.solid{background:var(--v),var(--st),var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line);padding:8px 18px}
+.brand{min-height:44px}
+nav a{font-size:14px;letter-spacing:.04em}
+.hbtn{font-size:13px;letter-spacing:.02em;text-transform:none;background:var(--cop);min-height:44px;display:inline-flex;align-items:center}
+.hbtn:hover{box-shadow:none}
+.rv,.st>*{opacity:1;transform:none;transition:none}
+section{padding:60px 0 52px}
+.mono,.paren{font-size:14px;letter-spacing:.02em}.mono{text-transform:none}
+.frame-head{margin-bottom:20px;gap:4px 14px}
+.lead{font-size:17px}.h-sec{font-weight:300;font-size:clamp(34px,9.2vw,56px)}
+.cbtn{background:var(--st),var(--cop);font-size:16px;letter-spacing:.02em;text-transform:none;min-height:56px;padding:0 24px;border-radius:4px;justify-content:center;box-shadow:0 4px 0 #8A5B2B;transition:transform .16s var(--e)}
+.cbtn:hover{transform:none;box-shadow:0 4px 0 #8A5B2B}.cbtn.ghost,.cbtn.ghost:hover{box-shadow:none;color:var(--tx)}
+button:active{transform:scale(.97)}
+a:focus-visible,button:focus-visible,.dline:focus-visible{outline:3px solid var(--cop);outline-offset:3px}
+.halb-viz,.reading,.ring-out,.prod,.tag-card,.dline,.quiz,.moral,.prod-warn{background:var(--vp),var(--st),var(--panel)!important;border-color:var(--line)}
+.dline:nth-child(even){background:linear-gradient(rgba(45,58,72,.6) 0 0),var(--st),#26323F!important}
+
+/* first screen: live hands on the photographed dial */
+.hero{display:block;min-height:0;padding:0 0 40px;background:none!important}
+.hero-ph{--H:clamp(300px,calc(100svh - 404px),520px);position:relative;height:var(--H);overflow:hidden;background:#07090D}
+.pic{position:absolute;left:50%;top:calc(var(--H)*-.045);width:calc(var(--H)*1.5);aspect-ratio:1;margin-left:calc(var(--H)*-.7446)}
+.pic>img{width:100%;height:100%}
+.pic .clockbox{position:absolute;left:49.64%;top:38.45%;width:42.9%;margin:0;transform:translate(-50%,-50%)}
+#live-clock{background:none;border:0;box-shadow:none}#live-clock .tick{display:none}
+.hand{border-radius:0;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+.hand.h{width:5.6%;margin-left:-2.8%;height:29%;background:#0C0E12}.hand.m{width:3.8%;margin-left:-1.9%;height:43%;background:#0C0E12}
+.hand.s{width:1.1%;margin-left:-.55%;height:46%;clip-path:none;background:#C9552F;opacity:1}
+.clock .cap{width:7.6%;height:7.6%;margin:-3.8%;background:#0C0E12;box-shadow:none}
+.hero .clock-read{position:absolute;left:0;right:0;bottom:calc(var(--H)*.055);margin:0;text-align:center;font-size:15px;letter-spacing:.02em;text-transform:none;color:var(--tx)}
+.hero .clock-read b{display:inline-block;background:#07090D;border:1px solid var(--line);padding:3px 8px;border-radius:3px}
+.hero .wrap{position:relative}
+.hero-top{margin:12px 0 0;flex-wrap:nowrap}.hero-top .paren{font-size:13px;white-space:nowrap;letter-spacing:-.02em}
+.hero h1{font-size:clamp(84px,27vw,150px);line-height:.86;margin:6px 0 0 -.05em;font-weight:250}
+.hero-sub{margin-top:8px}.hero-sub .txt .mono{margin-bottom:6px}.hero-sub .txt .mono br{display:none}
+.hero-sub .txt p{font-size:16.5px;line-height:1.45;max-width:none}.hero-sub .txt p+p{margin-top:6px!important}
+.hero .cbtn{width:100%;margin-top:14px}
+.hero-msc{display:none}
+.ticker{border-block:1px solid var(--line)}.ticker span{font-size:15px;letter-spacing:.12em}
+
+/* every other dial is the same clock */
+.clock{background:var(--face);border:0;box-shadow:0 0 0 9px #10151C,0 0 0 10px #46525E,0 14px 24px rgba(0,0,0,.45)}
+.clock .tick{display:none}
+
+/* halb drei: the hand covers half of the way to three */
+.halb-viz{padding:26px 18px 22px;margin-top:32px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hd{position:relative;width:min(100%,290px);margin:6px auto 26px;aspect-ratio:1}
+.hd .clock{position:absolute;inset:10%;width:auto;aspect-ratio:auto}
+.hd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hd .wdg{fill:#D9782F;opacity:.42;mix-blend-mode:multiply}
+.hd .a1,.hd .a2{fill:none;stroke:var(--cop);stroke-width:6;stroke-linecap:round}.hd .a2{stroke:#7F8B97;stroke-dasharray:1 9}
+.hd .rg{fill:none;stroke:#C9552F;stroke-width:3.500}
+.hd .hand.h{transform:rotate(75deg)}.hd .hand.m{transform:rotate(180deg)}
+.halb-viz .mono{text-align:center}
+.halb-line{height:6px;margin:50px 4px 46px}.halb-line .fill{background:var(--cop);width:50%;transition:none}
+.halb-line .pin.mid{opacity:1;box-shadow:none;width:20px;height:20px;transition:none}.halb-line .pin{width:14px;height:14px}
+.halb-line .lab{font-size:14px;letter-spacing:-.01em;top:-36px}.halb-line .lab[style*="left:0"]{transform:none}.halb-line .lab[style*="100%"]{transform:translateX(-100%)}.halb-line .lab.mid{bottom:-38px}
+.halb-note,.uhr-note,.days-note,.prod-warn{font-size:16px}
+.story p{font-size:19px;font-weight:350;line-height:1.5}.story .aside{font-size:15px;color:var(--mut)}
+.story .moral{border:1px solid rgba(227,172,113,.6);border-radius:6px;padding:20px 18px;font-size:18px}.story p b{color:var(--cop)}.story .moral b{color:#fff}
+
+.uhr-clock{width:min(270px,70vw);margin:34px auto 10px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr)}.chips button{font-size:17px;letter-spacing:0;min-height:50px;padding:0;color:var(--tx)}.chips button.act{background:var(--cop)}
+.reading .tag{font-size:14px;letter-spacing:0;text-transform:none}.reading .de{font-size:21px}
+.spk{width:46px;height:46px;color:var(--tx)}.spk.on{animation:none}
+
+/* ring: copper half is after, steel half is before */
+.ring{width:min(306px,80vw)}
+.ring .circle{inset:36px;border:0;background:conic-gradient(#7A5230 0 180deg,#2B3947 0)}
+.ring .circle::after{content:"";position:absolute;inset:15%;border-radius:50%;background:var(--vp),var(--st),#121923}
+.ring .dial{background:var(--cop);width:5px;left:calc(50% - 2.5px);border-radius:3px;height:25%}
+.ring .mbtn{background:#1E2935;color:var(--tx);font-size:15px;letter-spacing:-.02em;border-color:#5A6875}.ring .mbtn.act{background:var(--cop);transform:scale(1.14)}
+.ring .zlab{font-size:17px;letter-spacing:0;text-transform:none;color:#fff;z-index:1}.ring .zlab.nach{right:calc(36px + (100% - 72px)*.075);transform:translate(50%,-50%) rotate(90deg)}.ring .zlab.vor{left:calc(36px + (100% - 72px)*.075);transform:translate(-50%,-50%) rotate(-90deg)}
+.ring-out .ru{font-size:16px}.ring-out .ex{font-size:14.5px;color:var(--mut)}.ring-out .de{font-size:23px}
+
+/* the collection gets its shop window */
+.tu{display:block;width:calc(100% + 36px);max-width:none;margin:8px -18px -18px;mix-blend-mode:screen;height:auto}
+#praep{overflow-x:clip}
+#praep .prods{margin-top:0!important}
+.prod{padding:20px 18px}.prod .id{font-size:14px;letter-spacing:0;text-transform:none;color:var(--mut)}.prod .big{margin:8px 0 4px;font-size:62px;font-weight:250}
+.prod .use{font-family:var(--ff);font-size:16px;line-height:1.5;min-height:0;letter-spacing:0}
+.prod .see{font-size:16px;letter-spacing:0;text-transform:none;min-height:50px;color:var(--tx)}
+.prod:hover{transform:none;box-shadow:none}
+.pex .de{font-size:17px}.pex .ru{font-size:15px;color:var(--mut)}.pex .spk{width:46px;height:46px;font-size:15px}
+.prod.open .exs{max-height:520px}
+
+/* parts of the day as slices of a 24-hour ring */
+.tag-card{padding:14px 16px;justify-content:flex-start}
+.tag-card:hover{transform:none}
+.tag-card::before{position:relative;inset:auto;flex:none;width:52px;height:52px;border-radius:50%;background:conic-gradient(from var(--a),var(--sky) 0 var(--d),#303D4A 0);-webkit-mask:radial-gradient(circle,transparent 15px,#000 16px);mask:radial-gradient(circle,transparent 15px,#000 16px)}
+.tag-card:nth-child(1){--a:90deg;--d:60deg;--sky:#F0C08A}.tag-card:nth-child(2){--a:150deg;--d:30deg;--sky:#F7E0B8}.tag-card:nth-child(3){--a:180deg;--d:30deg;--sky:#FFF6E3}.tag-card:nth-child(4){--a:210deg;--d:60deg;--sky:#B9CBDA}.tag-card:nth-child(5){--a:270deg;--d:60deg;--sky:#D07C3E}.tag-card:nth-child(6){--a:330deg;--d:120deg;--sky:#6F8FC0}
+.tag-card .de{font-size:19px}.tag-card .de small{font-size:15.5px}.tag-card .tm{margin-left:auto;white-space:nowrap;font-size:15px;letter-spacing:-.02em;color:var(--tx)}
+.days span{font-size:15px;letter-spacing:-.02em;padding:11px 12px;color:var(--tx)}
+
+.dlg-tabs{display:grid;grid-template-columns:repeat(3,1fr)}.dlg-tabs button{font-size:14.5px;letter-spacing:-.03em;text-transform:none;min-height:50px;padding:0 4px;color:var(--tx)}
+.dline{width:94%}.dline .who{font-size:14px;letter-spacing:0;text-transform:none;color:var(--mut)}.dline .de{font-size:18px}.dline .ru{font-size:16px}
+.dline .spk{width:44px!important;height:44px!important;font-size:15px!important;margin:-6px -6px -6px 0}
+.dlg-hint{font-size:14px;letter-spacing:0;color:var(--mut)}
+.quiz{padding:22px 16px}.qp i{height:5px;background:#3A4753}.qp i.done{background:var(--cop)}
+.q-q{font-weight:400;font-size:22px}.q-sub{font-size:14.5px;letter-spacing:0;color:var(--mut)}
+.q-opts button{min-height:56px;font-size:17px;font-weight:400}.q-opts button:hover{transform:none}
+.q-fb{font-size:16px;color:var(--tx);min-height:0}.qn{width:100%;margin-top:16px}
+.q-res .cbtn{width:100%}
+footer{padding-top:44px}.f-grid{margin-bottom:36px}.f-col a{font-size:16px;padding:10px 0}.f-col p{font-size:16px!important}
+.f-giant{font-size:15.4vw;line-height:1;transform:none;text-align:center;padding-bottom:.12em}
+.price .cbtn{width:100%}.pstat span,.price .per,.price .lvl,.mock-note,.feat .fi{font-size:13px;letter-spacing:.02em}
+
+@media (min-width:820px){
+  section{padding:104px 0 96px}
+  .hero{padding:0}
+  .hero-ph{--H:min(860px,100svh);margin-left:auto;width:100%}
+  .pic{left:auto;right:calc(var(--H)*-.18);margin:0}
+  .hero-ph::before{content:"";position:absolute;z-index:1;left:0;top:0;bottom:0;width:41%;background:var(--v),var(--st),var(--bg);border-right:1px solid var(--line)}
+  .hero-sub .txt p{max-width:400px}
+  .hero .clock-read{left:auto;right:calc(var(--H)*.36);width:300px;font-size:17px}
+  .hero>.wrap{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
+  .hero>.wrap>*{pointer-events:auto;max-width:430px}
+  .hero-top{order:-1}.hero h1{font-size:clamp(130px,15vw,230px);max-width:none!important}
+  .hero-sub{grid-template-columns:1fr;margin-top:20px}.hero .cbtn{width:auto;margin-top:24px}
+  .halb-viz{display:grid;grid-template-columns:320px 1fr;column-gap:56px;padding:36px 44px;align-items:center}.halb-viz>*{grid-column:2}.hd{grid-column:1;grid-row:1/4;margin:0;width:320px}.halb-viz .mono{text-align:left;align-self:end}
+  .chips{display:flex}.chips button{padding:0 18px}.uhr-clock{width:300px;margin-left:10px}
+  .ring{width:380px}
+  .tu{width:52%;margin:-110px 0 -50px auto}.prod .big{font-size:54px;white-space:nowrap;letter-spacing:-.03em}
+  .tag-card{flex-direction:row;align-items:center;padding:20px}
+  .dlg-tabs{display:flex}.dlg-tabs button{padding:0 22px}.dline{width:100%}
+  .quiz{max-width:none;padding:36px}.q-opts{grid-template-columns:repeat(3,1fr)}.qn,.q-res .cbtn{width:auto}
+  .prod .use{min-height:74px}
+}
+@media (max-width:374px){.hero-top .paren:last-child{display:none}.dlg-tabs button{font-size:13px}}
+.pstat b span{font:inherit;letter-spacing:inherit;color:inherit;display:inline;margin:0}
+</style>
 </head>
 <body>
 
@@ -541,14 +685,19 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
     <a href="#halb">halb</a>
     <a href="#praep">um · am · im</a>
     <a href="#test">Тест</a>
-    <a href="#platform">Платформа</a>
+    <a href="#platform" data-ru-only>Платформа</a>
   </nav>
-  <a class="hbtn" href="https://app.lava.top/801303618?tabId=products&sort=published" target="_blank" rel="noopener">Платформа — 30€</a>
+  <a class="hbtn" data-ru-only href="https://app.lava.top/801303618?tabId=products&sort=published" target="_blank" rel="noopener">Платформа — 30€</a>
 </header>
 
 <!-- ================= HERO ================= -->
 <section class="hero" id="top">
   <div class="hero-fog" data-fog></div>
+  <div class="hero-ph">
+    <div class="pic"><img src="media/uhr.webp" width="900" height="900" alt="" aria-hidden="true" fetchpriority="high">
+      <div class="clockbox"><div class="clock" aria-hidden="true" id="live-clock"><div class="cap"></div></div></div></div>
+    <div class="clock-read">es ist genau <b id="live-read">16:42 uhr</b></div>
+  </div>
   <div class="wrap">
     <div class="hero-top">
       <span class="paren">stellas deutsch</span>
@@ -558,16 +707,10 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
     <h1 class="h-giant copper-t" id="zeit-title" aria-label="Zeit">ZEIT</h1>
     <div class="hero-sub">
       <div class="txt">
-        <span class="mono">redefining the<br>немецкое время</span>
+        <span class="mono">redefining the <br>немецкое время</span>
         <p>В Германии есть время. Время тут уважают. Опоздаешь на три минуты — <b>тебе об этом скажут.</b></p>
         <p style="margin-top:12px">Разберём часы, минуты и одну ловушку, из-за которой люди приходят <b>на час позже.</b> Я приходил. Расскажу.</p>
-      </div>
-      <div class="clockbox">
-        <div class="frame-mini" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <div class="clock" aria-hidden="true" id="live-clock">
-          <div class="cap"></div>
-        </div>
-        <div class="clock-read">es ist genau <b id="live-read">—</b></div>
+        <a class="cbtn" href="#halb">halb drei = ?</a>
       </div>
     </div>
   </div>
@@ -603,6 +746,7 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
       <p class="moral">Немецкий halb смотрит не назад, а вперёд. <b>Halb drei — это половина пути к трём.</b> То есть 2:30. Запомните это, и вы уже пунктуальнее меня образца первого года.</p>
     </div>
     <div class="halb-viz rv" id="halb-viz">
+      <div class="hd" id="hd" aria-hidden="true"><div class="clock"><div class="hand h"></div><div class="hand m"></div><div class="cap"></div></div><svg viewBox="0 0 220 220"><path class="wdg"/><path class="a1"/><path class="a2"/><circle class="rg" cx="188" cy="110" r="15"/></svg></div>
       <div class="mono" style="margin-bottom:6px"><b>halb drei</b> на линии времени</div>
       <div class="halb-line">
         <span class="fill"></span>
@@ -703,6 +847,7 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
     <h2 class="h-sec rv">Коллекция предлогов.<br><b class="copper-t">Носится ежедневно.</b></h2>
     <p class="lead rv" style="margin-top:18px">У каждого предлога — своя зона ответственности. Перепутаете — вас поймут, но поморщатся. Нажмите ansehen, чтобы посмотреть примеры.</p>
 
+    <img class="tu" src="media/taschenuhr.webp" width="760" height="615" loading="lazy" decoding="async" alt="" aria-hidden="true">
     <div class="prods st" style="margin-top:44px">
       <article class="prod">
         <div class="id"><span>mod. 01</span><span>präzision</span></div>
@@ -822,7 +967,7 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
 </section>
 
 <!-- ================= PLATFORM ================= -->
-<section class="platform" id="platform">
+<section class="platform" id="platform" data-ru-only>
   <div class="wrap">
     <div class="frame rv">
       <div class="frame-head">
@@ -947,12 +1092,12 @@ footer{position:relative;overflow:hidden;border-top:1px solid var(--line);paddin
         <span class="mono">( stellas deutsch )</span>
         <p style="color:var(--mut);font-size:14.5px;max-width:34ch">Немецкий, объяснённый по-человечески. Канал, платформа и уроки вроде этого.</p>
       </div>
-      <div class="f-col">
+      <div class="f-col" data-ru-only>
         <span class="mono">( платформа )</span>
         <a href="https://app.lava.top/801303618?tabId=products&sort=published" target="_blank" rel="noopener">Купить доступ</a>
         <a href="https://t.me/stellas_d" target="_blank" rel="noopener">Канал в Telegram</a>
       </div>
-      <div class="f-col">
+      <div class="f-col" data-ru-only>
         <span class="mono">( контакт )</span>
         <a href="https://t.me/stellasdeutsch" target="_blank" rel="noopener">@stellasdeutsch</a>
       </div>
@@ -1224,10 +1369,9 @@ function answer(btn, q){
   });
   if (i === q.a) { score++; fb.innerHTML = '<b>Richtig.</b> ' + esc(q.fb); }
   else { btn.classList.add('bad'); fb.textContent = q.fb; }
-  setTimeout(function(){
-    qi++;
-    if (qi < QS.length) renderQ(); else renderRes();
-  }, 1900);
+  var nx = document.createElement('button'); nx.type = 'button'; nx.className = 'cbtn qn'; nx.textContent = 'weiter \u2192';
+  nx.addEventListener('click', function(){ qi++; if (qi < QS.length) renderQ(); else renderRes(); });
+  qbody.appendChild(nx);
 }
 function renderRes(){
   Array.prototype.forEach.call(qp.children, function(el){ el.className = 'done'; });
@@ -1251,7 +1395,7 @@ renderQ();
 
 /* ---------- platform shots ---------- */
 var macImg = document.getElementById('mac-img');
-macImg.style.transition = 'opacity .25s ease';
+if (macImg) macImg.style.transition = 'opacity .25s ease';
 document.querySelectorAll('#shots button').forEach(function(b){
   b.addEventListener('click', function(){
     document.querySelectorAll('#shots button').forEach(function(z){ z.classList.remove('act'); });
@@ -1266,7 +1410,7 @@ document.querySelectorAll('#shots button').forEach(function(b){
 
 /* ---------- reviews duplicate for seamless loop ---------- */
 var rr = document.getElementById('rev-row');
-rr.innerHTML += rr.innerHTML;
+if (rr) rr.innerHTML += rr.innerHTML;
 
 /* ---------- counters ---------- */
 var cio = new IntersectionObserver(function(es){
@@ -1304,6 +1448,60 @@ addEventListener('scroll', function(){
     fog.style.transform = 'translateY(' + h.scrollTop * .25 + 'px)';
   }
 }, {passive:true});
+})();
+</script>
+<script data-polish>
+(function(){
+  function $(s,r){ return (r||document).querySelector(s); }
+  function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+  var hd = $('#hd'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pt(r, a){ a = (a - 90)*Math.PI/180; return (110 + r*Math.cos(a)).toFixed(2) + ' ' + (110 + r*Math.sin(a)).toFixed(2); }
+  /* p goes 0..1 while the clock runs from two to half past: minute hand, hour hand and the wedge are one movement */
+  function draw(p){
+    if(!hd) return; var m = 180*p, h = 60 + 15*p;
+    $('.hand.m', hd).style.transform = 'rotate(' + m + 'deg)'; $('.hand.h', hd).style.transform = 'rotate(' + h + 'deg)';
+    $('.wdg', hd).setAttribute('d', m < .5 ? '' : 'M110 110L' + pt(86, 0) + 'A86 86 0 0 1 ' + pt(86, m) + 'Z');
+    $('.a1', hd).setAttribute('d', p < .02 ? '' : 'M' + pt(104, 60) + 'A104 104 0 0 1 ' + pt(104, h)); $('.a2', hd).setAttribute('d', 'M' + pt(104, 77) + 'A104 104 0 0 1 ' + pt(104, 90));
+  }
+  draw(1);
+  $$('.dline').forEach(function(d){ d.tabIndex = 0; });
+  var dl = $('#dlg'); if(dl) dl.addEventListener('keydown', function(e){ if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('dline')){ e.preventDefault(); e.target.click(); } });
+
+  function run(){
+    var g = window.gsap; if(!g || !window.ScrollTrigger || still) return;
+    g.registerPlugin(ScrollTrigger); ScrollTrigger.config({ignoreMobileResize:true});
+    /* first screen: the hands spin up to the present minute */
+    g.fromTo('#live-clock', {rotation:-660}, {rotation:0, duration:1.5, ease:'power3.out'});
+    g.from('.pic', {scale:1.16, duration:1.5, ease:'power3.out'});
+    g.to('.hero-ph .pic', {y:70, ease:'none', scrollTrigger:{trigger:'.hero-ph', start:'top top', end:'bottom top', scrub:true}});
+
+    if(hd){
+      var o = {p:0}, box = $('#halb-viz'), tl = g.timeline({paused:true});
+      tl.set(o, {p:0}).fromTo('.hd .rg', {scale:.3, opacity:0, transformOrigin:'50% 50%'}, {scale:1, opacity:1, duration:.45, ease:'back.out(2.4)'}, 0)
+        .fromTo(o, {p:0}, {p:1, duration:2.5, ease:'power1.inOut', onUpdate:function(){ draw(o.p); }}, .45)
+        .fromTo('.halb-line .fill', {width:'0%'}, {width:'50%', duration:2.5, ease:'power1.inOut'}, .45)
+        .fromTo('.halb-line .pin.mid', {left:'0%'}, {left:'50%', duration:2.5, ease:'power1.inOut'}, .45)
+        .fromTo('.halb-line .lab.mid', {opacity:0, y:-8}, {opacity:1, y:0, duration:.4}, 2.9)
+        .to('.hd .rg', {keyframes:{scale:[1, 1.3, 1]}, duration:.6, ease:'power1.inOut'}, 2.95);
+      draw(0);
+      ScrollTrigger.create({trigger:hd, start:'top 68%', once:true, onEnter:function(){ tl.play(); }});
+      box.addEventListener('click', function(){ if(!tl.isActive()) tl.restart(); });
+    }
+
+    var rg = $('#ring');
+    if(rg){
+      g.from($$('.mbtn', rg), {scale:0, duration:.5, ease:'back.out(1.8)', stagger:.07, clearProps:'transform', scrollTrigger:{trigger:rg, start:'top 74%', once:true}});
+      g.from('.ring .circle', {rotation:-180, duration:1.1, ease:'power3.out', scrollTrigger:{trigger:rg, start:'top 74%', once:true}});
+      new MutationObserver(function(){ g.fromTo('#ring-de b', {y:-22, rotation:-5}, {y:0, rotation:0, display:'inline-block', duration:.5, ease:'back.out(2.2)'}); }).observe($('#ring-de'), {childList:true});
+    }
+    g.fromTo('.tu', {y:60, rotation:-7, scale:.94}, {y:-24, rotation:3, scale:1, ease:'none', scrollTrigger:{trigger:'.tu', start:'top bottom', end:'bottom top', scrub:.5}});
+    /* the ring of the day is filled hour by hour */
+    $$('.tag-card').forEach(function(c, i){ var d = getComputedStyle(c).getPropertyValue('--d').trim(); g.fromTo(c, {'--d':'0deg', y:22}, {'--d':d, y:0, duration:.8, ease:'power2.out', delay:innerWidth < 820 ? 0 : i*.08, scrollTrigger:{trigger:c, start:'top 90%', once:true}}); });
+    $$('.h-sec').forEach(function(h){ g.from(h, {y:34, clipPath:'inset(0 0 100% 0)', duration:.8, ease:'power3.out', clearProps:'clipPath,transform', scrollTrigger:{trigger:h, start:'top 90%', once:true}}); });
+    ScrollTrigger.batch('.prod,.reading,.days span', {start:'top 94%', once:true, onEnter:function(b){ g.from(b, {y:24, duration:.5, ease:'power3.out', stagger:.05, clearProps:'transform'}); }});
+    window.addEventListener('load', function(){ ScrollTrigger.refresh(); });
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();
 </script>
 </body>
